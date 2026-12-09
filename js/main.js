@@ -84,10 +84,12 @@ function celebrate() {
 // ── 다 칠했는지 확인 → 잘했어요 → 다음 공룡 ──
 // 칠할 때마다 dirty 표시만 하고, 0.7초마다 한 번 칠한 정도를 잰다(손 인식처럼 손을 안 떼고 계속 칠해도 동작).
 setInterval(() => {
-  if (!state.dirty || state.busy || state.completed || panel.isOpen) return;
+  if (!state.dirty || state.busy || panel.isOpen) return;
   state.dirty = false;
   // 화면에 보이는 숫자(반올림한 %)와 같은 기준으로 비교한다: "100%"로 보이면 넘어간다
   const pct = Math.round(board.coverage() * 100);
+  showProgress(pct);
+  if (state.completed) return;
   if (settings.autoNext && pct >= Math.round(settings.completeAt * 100)) {
     state.completed = true;
     celebrate();
@@ -97,6 +99,18 @@ setInterval(() => {
     }, 3200);
   }
 }, 700);
+
+// 그림 아래 작은 막대 + %
+function showProgress(pct) {
+  const el = $('progress');
+  el.hidden = !settings.showProgress;
+  const goal = Math.round(settings.completeAt * 100);
+  el.querySelector('.fill').style.width = `${pct}%`;
+  el.querySelector('.goal').style.left = `calc(${goal}% - 1px)`;
+  el.querySelector('.goal').hidden = !settings.autoNext;
+  el.querySelector('.pct').textContent = `${pct}%`;
+  el.classList.toggle('done', pct >= goal);
+}
 
 function nextDino(auto = false) {
   if (state.busy) return;
@@ -112,6 +126,7 @@ function nextDino(auto = false) {
     board.setDino(DINOS[state.dino]);
     state.completed = false;
     state.dirty = false;
+    showProgress(0);
     st.classList.remove('slide-out');
     void st.offsetWidth;
     st.classList.add('slide-in');
@@ -178,7 +193,7 @@ new PointerInput($('board-area'), {
 // ── 부모 설정 ──
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
-  clearAll: () => { board.clear(); state.completed = false; },
+  clearAll: () => { board.clear(); state.completed = false; state.dirty = true; },
   status: () => [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  '),
 });
 
@@ -212,7 +227,7 @@ function onSettingChange(key) {
     case 'cameraPreview': case 'debug': tracker.updateView(); break;
     case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
     // 설정을 닫거나 기준을 바꾸면 지금 그림으로 다시 확인한다(이미 다 칠한 상태에서 기준을 바꾼 경우)
-    case '__close': case 'completeAt': case 'autoNext': state.dirty = true; break;
+    case '__close': case 'completeAt': case 'autoNext': case 'showProgress': state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
     default: break;
   }
 }
@@ -272,6 +287,7 @@ window.addEventListener('resize', () => board.invalidateRect());
 
 pickColor(0, false);
 updateTools();
+showProgress(0);
 // 버전 표시 (js/version.js)
 $('version-tag').textContent = self.APP_VERSION || '';
 $('app-version').textContent = self.APP_VERSION ? `${self.APP_VERSION} · ${self.APP_DATE}` : '';
