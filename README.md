@@ -26,6 +26,7 @@ js/hand.js              MediaPipe HandLandmarker (카메라, 30fps 제한, GPU�
 js/gesture.js           검지/펜 쥐기 판정, 히스테리시스, 화면 매핑 (임계값 GESTURE_CONFIG)
 js/oneEuro.js           One Euro Filter (떨림 보정)
 js/config.js            MediaPipe 버전과 모델 경로
+js/version.js           앱 버전(화면 표시 + 캐시 이름)
 assets/models/          hand_landmarker.task (float16, 약 7.8MB)
 assets/icons/           앱 아이콘
 TESTING.md              태블릿 실기 테스트 체크리스트
@@ -94,7 +95,7 @@ git clone https://github.com/<사용자이름>/dino-coloring.git
 
 ### 3) 앱을 고친 뒤 다시 올릴 때
 
-`sw.js` 맨 위의 `CACHE` 값(`dino-coloring-v5` 등)을 하나 올린 뒤 푸시하세요. 앱 파일은 온라인이면 항상 서버에서 새로 받기 때문에, 배포가 끝난 뒤(1~2분) 앱을 다시 열면 바로 새 버전이 보입니다. 오프라인일 때만 저장해 둔 파일을 씁니다.
+`js/version.js`의 `APP_VERSION`(예: `v6` → `v7`)과 `APP_DATE`를 바꾼 뒤 푸시하세요. 지금 버전은 톱니 아래의 작은 글자와 부모 설정 제목 옆에 보입니다. 캐시 이름도 이 값을 따라 바뀝니다. 앱 파일은 온라인이면 항상 서버에서 새로 받기 때문에, 배포가 끝난 뒤(1~2분) 앱을 다시 열면 바로 새 버전이 보입니다. 오프라인일 때만 저장해 둔 파일을 씁니다.
 MediaPipe 버전을 바꿀 때는 `js/config.js`의 `MP_VERSION`과 `sw.js`의 `MP_BASE`를 같이 바꿉니다.
 
 ## 태블릿에서 홈 화면에 추가하기 (갤럭시 탭 + 크롬)

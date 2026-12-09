@@ -2,9 +2,10 @@
 // - 앱 파일 + 손 인식 모델: 설치 때 미리 캐시
 // - MediaPipe(jsDelivr) 번들·wasm: 설치 때 가능하면 미리 캐시, 실패하면 처음 쓸 때 캐시
 // - 앱 파일은 온라인이면 항상 새로 받고(HTTP 캐시도 건너뜀), 오프라인일 때만 캐시를 쓴다.
-// 앱을 고치면 CACHE 버전을 올린다.
+// 앱을 고치면 js/version.js 의 APP_VERSION 을 올린다(캐시 이름이 그 값을 따른다).
 
-const CACHE = 'dino-coloring-v5';
+importScripts('./js/version.js');
+const CACHE = `dino-coloring-${self.APP_VERSION}`;
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0'; // js/config.js 와 같게
 
 const APP_FILES = [
@@ -14,6 +15,7 @@ const APP_FILES = [
   './css/style.css',
   './js/main.js',
   './js/config.js',
+  './js/version.js',
   './js/dinos.js',
   './js/board.js',
   './js/input.js',

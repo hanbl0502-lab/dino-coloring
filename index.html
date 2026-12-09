@@ -91,16 +91,19 @@
     </svg>
   </button>
 
+  <div id="version-tag" aria-hidden="true"></div>
+
   <div id="settings" hidden>
     <div class="panel" role="dialog" aria-label="부모 설정">
       <header>
-        <h2>부모 설정</h2>
+        <h2>부모 설정 <span id="app-version"></span></h2>
         <button id="settings-close" aria-label="닫기">✕</button>
       </header>
       <div id="settings-body"></div>
     </div>
   </div>
 
+  <script src="js/version.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

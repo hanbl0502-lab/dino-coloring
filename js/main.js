@@ -248,6 +248,9 @@ window.addEventListener('resize', () => board.invalidateRect());
 
 pickColor(0, false);
 updateTools();
+// 버전 표시 (js/version.js)
+$('version-tag').textContent = self.APP_VERSION || '';
+$('app-version').textContent = self.APP_VERSION ? `${self.APP_VERSION} · ${self.APP_DATE}` : '';
 // 카메라는 사용자 입력 후에 켠다 (권한 요청/자동 재생 정책 때문)
 if (settings.camera) {
   document.addEventListener('pointerdown', () => syncCamera(), { once: true, capture: true });
