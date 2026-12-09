@@ -43,6 +43,7 @@ export class Board {
     this.finishFill();
     this.strokes.clear();
     this.dino = compileDino(def);
+    this.buildSilhouetteMask();
     this.clear();
     this.renderStatic();
   }
@@ -124,10 +125,26 @@ export class Board {
 
   hasStroke(id) { return this.strokes.has(id); }
 
+  // 공룡 실루엣 마스크: 부위를 하나씩 채워서 합친다.
+  // (Path2D 를 합쳐 clip 하면 경로 방향이 반대인 부위가 겹치는 곳이 구멍이 된다)
+  buildSilhouetteMask() {
+    if (!this.silMask) {
+      this.silMask = document.createElement('canvas');
+      this.silMask.width = this.paint.width;
+      this.silMask.height = this.paint.height;
+    }
+    const m = this.silMask.getContext('2d');
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.clearRect(0, 0, this.silMask.width, this.silMask.height);
+    m.setTransform(PAINT_SCALE, 0, 0, PAINT_SCALE, 0, 0);
+    m.fillStyle = '#000';
+    for (const p of this.dino.parts) m.fill(p.path);
+  }
+
   stamp(s, samples) {
+    if (s.clip && this.dino && !s.erase) { this.stampClipped(s, samples); return; }
     const c = this.pctx;
     c.save();
-    if (s.clip && this.dino) c.clip(this.dino.silhouette);
     c.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
     c.fillStyle = s.erase ? '#000' : s.color;
     c.beginPath();
@@ -137,6 +154,48 @@ export class Board {
       c.arc(p.x, p.y, rr, 0, Math.PI * 2);
     }
     c.fill();
+    c.restore();
+  }
+
+  // 실루엣 안쪽만: 획이 닿는 작은 사각형만 임시 캔버스에 그리고 마스크로 잘라 붙인다
+  stampClipped(s, samples) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of samples) {
+      const rr = Math.max(1, p.w / 2) + 2;
+      x0 = Math.min(x0, p.x - rr); y0 = Math.min(y0, p.y - rr);
+      x1 = Math.max(x1, p.x + rr); y1 = Math.max(y1, p.y + rr);
+    }
+    const W = this.paint.width, H = this.paint.height;
+    const px0 = Math.max(0, Math.floor(x0 * PAINT_SCALE)), py0 = Math.max(0, Math.floor(y0 * PAINT_SCALE));
+    const px1 = Math.min(W, Math.ceil(x1 * PAINT_SCALE)), py1 = Math.min(H, Math.ceil(y1 * PAINT_SCALE));
+    const w = px1 - px0, h = py1 - py0;
+    if (w <= 0 || h <= 0) return;
+    if (!this.scratch || this.scratch.width < w || this.scratch.height < h) {
+      this.scratch = document.createElement('canvas');
+      this.scratch.width = Math.max(w, this.scratch?.width || 0, 256);
+      this.scratch.height = Math.max(h, this.scratch?.height || 0, 256);
+    }
+    const t = this.scratch.getContext('2d');
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.globalCompositeOperation = 'source-over';
+    t.clearRect(0, 0, w, h);
+    t.setTransform(PAINT_SCALE, 0, 0, PAINT_SCALE, -px0, -py0);
+    t.fillStyle = s.color;
+    t.beginPath();
+    for (const p of samples) {
+      const rr = Math.max(1, p.w / 2);
+      t.moveTo(p.x + rr, p.y);
+      t.arc(p.x, p.y, rr, 0, Math.PI * 2);
+    }
+    t.fill();
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.globalCompositeOperation = 'destination-in';
+    t.drawImage(this.silMask, px0, py0, w, h, 0, 0, w, h);
+    const c = this.pctx;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.drawImage(this.scratch, 0, 0, w, h, px0, py0, w, h);
     c.restore();
   }
 
@@ -288,7 +347,7 @@ function drawBackground(ctx, dino) {
   }
   if (dino) {
     ctx.fillStyle = '#ffffff';
-    ctx.fill(dino.silhouette);
+    for (const p of dino.parts) ctx.fill(p.path); // 부위별로 채워야 겹친 곳에 구멍이 안 생긴다
   }
 }
 

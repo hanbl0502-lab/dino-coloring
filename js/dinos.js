@@ -160,8 +160,6 @@ export const DINOS = [trex, longneck, stego, trike];
 // Path2D 를 미리 만들어 둔다.
 export function compileDino(def) {
   const parts = def.parts.map((p) => ({ ...p, path: new Path2D(p.d) }));
-  const silhouette = new Path2D();
-  for (const p of parts) silhouette.addPath(p.path);
   const deco = def.deco.map((d) => ({ ...d, path: new Path2D(d.d) }));
-  return { ...def, parts, silhouette, deco };
+  return { ...def, parts, deco };
 }
