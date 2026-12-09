@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#bfe9ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>공룡 색칠 놀이</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 색 팔레트 (main.js 가 채운다) -->
+    <nav id="palette" aria-label="색"></nav>
+
+    <!-- 그림판 -->
+    <main id="board-area">
+      <div id="stage">
+        <canvas id="layer-bg"></canvas>
+        <canvas id="layer-paint"></canvas>
+        <canvas id="layer-line"></canvas>
+      </div>
+    </main>
+
+    <!-- 도구 -->
+    <nav id="tools" aria-label="도구">
+      <button class="tool" id="tool-brush" aria-label="붓">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M44 6 L58 20 L30 48 L16 34 Z" fill="#ffcf5a" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M16 34 L30 48 C26 58 14 60 6 58 C8 50 8 38 16 34 Z" fill="var(--cur, #ff3b30)" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="tool" id="tool-fill" aria-label="톡 채우기">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M10 30 L30 10 L52 32 L32 52 Z" fill="#9bd0ff" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M10 30 L52 32 L32 52 Z" fill="var(--cur, #ff3b30)" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M54 40 C58 46 60 50 56 54 C52 56 48 52 50 48 Z" fill="var(--cur, #ff3b30)" stroke="#2b2540" stroke-width="3"/>
+        </svg>
+      </button>
+      <button class="tool" id="tool-eraser" aria-label="무지개 지우개">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g transform="rotate(-30 32 32)">
+            <rect x="8" y="20" width="48" height="26" rx="7" fill="#fff" stroke="#2b2540" stroke-width="4"/>
+            <rect x="10" y="22" width="9" height="22" fill="#ff5a5a"/>
+            <rect x="19" y="22" width="9" height="22" fill="#ffb13b"/>
+            <rect x="28" y="22" width="9" height="22" fill="#ffe14d"/>
+            <rect x="37" y="22" width="9" height="22" fill="#4cd07a"/>
+            <rect x="46" y="22" width="8" height="22" fill="#5aa9ff"/>
+            <rect x="8" y="20" width="48" height="26" rx="7" fill="none" stroke="#2b2540" stroke-width="4"/>
+          </g>
+        </svg>
+      </button>
+      <button class="tool big" id="tool-done" aria-label="다 했어요">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4 L40 22 L60 24 L45 37 L50 58 L32 47 L14 58 L19 37 L4 24 L24 22 Z" fill="#ffd60a" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="26" cy="32" r="3" fill="#2b2540"/><circle cx="38" cy="32" r="3" fill="#2b2540"/>
+          <path d="M26 40 Q32 45 38 40" fill="none" stroke="#2b2540" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="tool" id="tool-next" aria-label="다음 공룡">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 40 C8 26 18 20 28 22 C30 14 38 10 46 12 C54 14 56 22 52 28 C48 32 44 30 42 34 L42 46 L36 46 L36 40 L22 40 L22 46 L16 46 L16 42 C12 44 8 44 8 40 Z" fill="#7cd67c" stroke="#2b2540" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="46" cy="18" r="2.6" fill="#2b2540"/>
+          <path d="M40 54 L58 54 M50 47 L58 54 L50 61" fill="none" stroke="#2b2540" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 화면 전체 효과(반짝이, 폭죽) -->
+  <canvas id="fx"></canvas>
+  <!-- 손 인식 디버그 오버레이 -->
+  <canvas id="debug" hidden></canvas>
+  <div id="debug-text" hidden></div>
+  <!-- 손 커서 -->
+  <div id="hand-cursor" hidden></div>
+  <!-- 카메라 미리보기 (영상은 기기 밖으로 나가지 않는다) -->
+  <video id="cam" playsinline muted hidden></video>
+
+  <!-- 부모 설정: 톱니를 3초 동안 길게 눌러야 열린다 -->
+  <button id="gear" aria-label="부모 설정 (3초 길게 누르기)">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring-bg" cx="24" cy="24" r="21"/>
+      <circle class="ring" cx="24" cy="24" r="21"/>
+      <path class="cog" d="M24 14.5 l2.2 0.4 0.8 2.6 2.3 1 2.4-1.3 1.6 1.6 -1.3 2.4 1 2.3 2.6 0.8 0 2.2 -2.6 0.8 -1 2.3 1.3 2.4 -1.6 1.6 -2.4-1.3 -2.3 1 -0.8 2.6 -2.2 0 -0.8-2.6 -2.3-1 -2.4 1.3 -1.6-1.6 1.3-2.4 -1-2.3 -2.6-0.8 0-2.2 2.6-0.8 1-2.3 -1.3-2.4 1.6-1.6 2.4 1.3 2.3-1 0.8-2.6 Z"/>
+      <circle class="cog-hole" cx="24" cy="24" r="3.5"/>
+    </svg>
+  </button>
+
+  <div id="settings" hidden>
+    <div class="panel" role="dialog" aria-label="부모 설정">
+      <header>
+        <h2>부모 설정</h2>
+        <button id="settings-close" aria-label="닫기">✕</button>
+      </header>
+      <div id="settings-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

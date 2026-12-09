@@ -1,0 +1,253 @@
+import { DINOS } from './dinos.js';
+import { Board } from './board.js';
+import { PointerInput } from './input.js';
+import { Sound } from './audio.js';
+import { Effects } from './effects.js';
+import { loadSettings, ParentPanel } from './settings.js';
+import { installGuards } from './guard.js';
+import { HandTracker } from './hand.js';
+
+export const COLORS = [
+  { name: '빨강', hex: '#ff3b30' },
+  { name: '주황', hex: '#ff9500' },
+  { name: '노랑', hex: '#ffd60a' },
+  { name: '초록', hex: '#34c759' },
+  { name: '파랑', hex: '#0a84ff' },
+  { name: '보라', hex: '#af52de' },
+  { name: '분홍', hex: '#ff6fae' },
+  { name: '갈색', hex: '#a2682a' },
+];
+
+const settings = loadSettings();
+const state = { color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false };
+
+const $ = (id) => document.getElementById(id);
+const board = new Board($('stage'));
+const sound = new Sound();
+const fx = new Effects($('fx'));
+sound.soundOn = settings.sound;
+sound.voiceOn = settings.voice;
+board.setDino(DINOS[0]);
+
+// ── 팔레트 ──
+const pal = $('palette');
+COLORS.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.className = 'color';
+  b.style.setProperty('--c', c.hex);
+  b.setAttribute('aria-label', c.name);
+  onPress(b, () => pickColor(i, true));
+  pal.appendChild(b);
+});
+
+function pickColor(i, announce) {
+  state.color = i;
+  state.eraser = false;
+  pal.querySelectorAll('.color').forEach((b, j) => {
+    b.classList.toggle('selected', j === i);
+    if (j === i && announce) bounce(b);
+  });
+  document.documentElement.style.setProperty('--cur', COLORS[i].hex);
+  updateTools();
+  if (announce) {
+    sound.pop();
+    sound.say(COLORS[i].name + '!');
+  }
+}
+
+// ── 도구 ──
+onPress($('tool-brush'), () => { state.tool = 'brush'; state.eraser = false; sound.click(); bounce($('tool-brush')); updateTools(); });
+onPress($('tool-fill'), () => { state.tool = 'fill'; state.eraser = false; sound.click(); bounce($('tool-fill')); updateTools(); });
+onPress($('tool-eraser'), () => { state.eraser = !state.eraser; sound.click(); bounce($('tool-eraser')); updateTools(); });
+onPress($('tool-done'), celebrate);
+onPress($('tool-next'), nextDino);
+
+function updateTools() {
+  $('tool-brush').classList.toggle('active', state.tool === 'brush' && !state.eraser);
+  $('tool-fill').classList.toggle('active', state.tool === 'fill' && !state.eraser);
+  $('tool-eraser').classList.toggle('active', state.eraser);
+  document.body.classList.toggle('erasing', state.eraser);
+  $('hand-cursor').classList.toggle('eraser', state.eraser);
+}
+
+function celebrate() {
+  bounce($('tool-done'));
+  const st = $('stage');
+  st.classList.remove('wiggle');
+  void st.offsetWidth;
+  st.classList.add('wiggle');
+  fx.celebrate(st.getBoundingClientRect());
+  sound.fanfare();
+  setTimeout(() => sound.say('잘했어요!'), 450);
+}
+
+function nextDino() {
+  if (state.busy) return;
+  state.busy = true;
+  bounce($('tool-next'));
+  sound.boing();
+  const st = $('stage');
+  st.classList.remove('wiggle', 'slide-in');
+  st.classList.add('slide-out');
+  setTimeout(() => {
+    state.dino = (state.dino + 1) % DINOS.length;
+    board.setDino(DINOS[state.dino]);
+    st.classList.remove('slide-out');
+    void st.offsetWidth;
+    st.classList.add('slide-in');
+    board.invalidateRect();
+    sound.say(DINOS[state.dino].name + '!');
+    setTimeout(() => { st.classList.remove('slide-in'); board.invalidateRect(); state.busy = false; }, 470);
+  }, 340);
+}
+
+// ── 칠하기 (펜/손가락/손 인식이 모두 이 함수들을 쓴다) ──
+function widthFor(type, p) {
+  const base = settings.brushSize;
+  if (type === 'pen') return base * (0.35 + 1.3 * p);
+  if (type === 'hand') return base * 1.3;
+  return base * 1.15;
+}
+
+export const paint = {
+  start(id, x, y, p, type) {
+    sound.unlock();
+    if (state.busy) return;
+    const v = board.toView(x, y);
+    if (state.tool === 'fill') {
+      const idx = board.fillAt(v, { color: COLORS[state.color].hex, erase: state.eraser });
+      if (idx >= 0) {
+        if (state.eraser) { sound.erase(); fx.rainbow(x, y, 60); fx.rainbow(x, y, 90); } else { sound.fill(); fx.puff(x, y, COLORS[state.color].hex); }
+      }
+      return;
+    }
+    const w = widthFor(type, p) * (state.eraser ? 1.8 : 1);
+    board.beginStroke(id, { ...v, w }, { color: COLORS[state.color].hex, clip: settings.clipInside && !state.eraser, erase: state.eraser });
+    this.feedback(x, y, w);
+  },
+  move(id, pts, type) {
+    if (!board.hasStroke(id)) return;
+    const k = state.eraser ? 1.8 : 1;
+    board.extendStroke(id, pts.map((q) => ({ ...board.toView(q.x, q.y), w: widthFor(type, q.p) * k })));
+    const last = pts[pts.length - 1];
+    this.feedback(last.x, last.y, widthFor(type, last.p) * k);
+  },
+  end(id) { board.endStroke(id); },
+  feedback(x, y, w) {
+    if (state.eraser) {
+      const r = board.toClient(w, 0).x - board.toClient(0, 0).x;
+      fx.rainbow(x, y, r);
+      sound.erase();
+    } else {
+      fx.sparkle(x, y, COLORS[state.color].hex);
+      sound.paintTick();
+    }
+  },
+};
+
+new PointerInput($('board-area'), {
+  down: (id, x, y, p, type) => paint.start(id, x, y, p, type),
+  move: (id, pts, type) => paint.move(id, pts, type),
+  up: (id) => paint.end(id),
+  cancel: (id) => paint.end(id),
+}, () => settings);
+
+// ── 부모 설정 ──
+const panel = new ParentPanel(settings, onSettingChange, {
+  savePNG,
+  clearAll: () => { board.clear(); },
+  status: () => tracker.status,
+});
+
+// ── 카메라 손 인식 ──
+const tracker = new HandTracker({
+  video: $('cam'),
+  cursor: $('hand-cursor'),
+  debugCanvas: $('debug'),
+  debugText: $('debug-text'),
+  getSettings: () => settings,
+  isBlocked: () => panel.isOpen || state.busy,
+  onStart: (x, y) => paint.start('hand', x, y, 0.6, 'hand'),
+  onMove: (x, y) => paint.move('hand', [{ x, y, p: 0.6 }], 'hand'),
+  onEnd: () => paint.end('hand'),
+  onButton: (btn, x, y) => btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 999 })),
+  onStatus: (t) => panel?.setStatus(t),
+});
+
+function syncCamera() {
+  if (settings.camera) tracker.enable();
+  else tracker.disable();
+  tracker.updateView();
+}
+
+
+function onSettingChange(key) {
+  switch (key) {
+    case 'sound': sound.soundOn = settings.sound; break;
+    case 'voice': sound.voiceOn = settings.voice; if (!settings.voice) try { speechSynthesis.cancel(); } catch { /* 없음 */ } break;
+    case 'camera': syncCamera(); break;
+    case 'cameraPreview': case 'debug': tracker.updateView(); break;
+    case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
+    default: break;
+  }
+}
+
+async function savePNG() {
+  try {
+    const blob = await board.exportPNG();
+    if (!blob) return;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const name = `dino-${DINOS[state.dino].id}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    panel.setStatus(`저장했어요: ${name}`);
+  } catch {
+    panel.setStatus('저장하지 못했어요.');
+  }
+}
+
+// ── 보호 장치 ──
+installGuards({
+  isSettingsOpen: () => panel.isOpen,
+  closeSettings: () => panel.close(),
+  onInteract: () => sound.unlock(),
+});
+
+// ── 오프라인(PWA) ──
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* 오프라인 기능만 빠진다 */ });
+  });
+}
+
+// ── 유틸 ──
+function onPress(el, fn) {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sound.unlock();
+    fn(e);
+  });
+  el.addEventListener('click', (e) => e.preventDefault());
+}
+
+function bounce(el) {
+  el.classList.remove('boing');
+  void el.offsetWidth;
+  el.classList.add('boing');
+}
+
+window.addEventListener('resize', () => board.invalidateRect());
+
+pickColor(0, false);
+updateTools();
+// 카메라는 사용자 입력 후에 켠다 (권한 요청/자동 재생 정책 때문)
+if (settings.camera) {
+  document.addEventListener('pointerdown', () => syncCamera(), { once: true, capture: true });
+}

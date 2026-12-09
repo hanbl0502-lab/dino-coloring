@@ -1,0 +1,19 @@
+{
+  "name": "공룡 색칠 놀이",
+  "short_name": "공룡 색칠",
+  "description": "아기를 위한 공룡 색칠 놀이 (S펜, 손가락, 카메라 손 인식)",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#bfe9ff",
+  "theme_color": "#bfe9ff",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
