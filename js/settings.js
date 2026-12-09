@@ -11,7 +11,7 @@ export const DEFAULTS = {
   sound: true,
   voice: true,
   camera: false,            // 카메라 손 인식 사용
-  cameraTrigger: 'palm',    // palm(손바닥 펴기) | index(검지) | grip(펜 쥐기)
+  cameraTrigger: 'auto',    // auto(손바닥+펜 쥐기) | palm(손바닥 펴기) | index(검지) | grip(펜 쥐기)
   cameraPreview: true,
   camMargin: 0.15,          // 카메라 프레임의 15%~85% 를 화면 전체로
   gripThumbIndex: 0.35,     // 펜 쥐기: 엄지–검지 거리 / 손 크기 임계값
@@ -43,7 +43,7 @@ const ROWS = [
   { key: 'sound', label: '효과음', type: 'toggle' },
   { key: 'voice', label: '음성 (색 이름, 칭찬)', type: 'toggle' },
   { key: 'camera', label: '카메라로 공중에서 칠하기', hint: '전면 카메라 영상은 이 기기 안에서만 처리돼요', type: 'toggle' },
-  { key: 'cameraTrigger', label: '카메라 칠하기 방법', type: 'seg', options: [['palm', '손바닥 펴기'], ['index', '검지 펴기'], ['grip', '펜 쥐기']] },
+  { key: 'cameraTrigger', label: '카메라 칠하기 방법', type: 'seg', options: [['auto', '손바닥 + 펜 쥐기'], ['palm', '손바닥 펴기'], ['grip', '펜 쥐기'], ['index', '검지 펴기']] },
   { key: 'cameraPreview', label: '카메라 미리보기', type: 'toggle' },
   { key: 'camMargin', label: '카메라 범위', hint: '값이 클수록 팔을 조금만 움직여도 화면 끝까지 닿아요', type: 'range', min: 0, max: 0.3, step: 0.01, fmt: (v) => `${Math.round(v * 100)}–${Math.round(100 - v * 100)}%` },
   { key: 'gripThumbIndex', label: '펜 쥐기: 엄지–검지 거리', hint: '디버그 화면의 d48 값이 이보다 작으면 쥔 것으로 봐요', type: 'range', min: 0.15, max: 0.8, step: 0.01, fmt: (v) => v.toFixed(2) },
