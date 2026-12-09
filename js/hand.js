@@ -6,7 +6,7 @@
 
 import { MP_BASE, MP_WASM, HAND_MODEL_URL } from './config.js';
 import { OneEuroFilter } from './oneEuro.js';
-import { GESTURE_CONFIG, evalIndex, evalGrip, Hysteresis, mapToScreen } from './gesture.js';
+import { GESTURE_CONFIG, evalIndex, evalPalm, evalGrip, Hysteresis, mapToScreen } from './gesture.js';
 
 const MIN_INTERVAL_MS = 1000 / 30;
 const HIDE_CURSOR_MS = 400;
@@ -193,7 +193,9 @@ export class HandTracker {
       this.lastSeen = now;
       evalRes = s.cameraTrigger === 'grip'
         ? evalGrip(lm, aspect, { ...GESTURE_CONFIG.grip, thumbIndexMax: s.gripThumbIndex, middleMax: s.gripMiddle })
-        : evalIndex(lm, aspect);
+        : s.cameraTrigger === 'palm'
+          ? evalPalm(lm, aspect)
+          : evalIndex(lm, aspect);
       candidate = evalRes.active;
       const raw = mapToScreen(evalRes.point.x, evalRes.point.y, s.camMargin, W, H);
       const t = now / 1000;
@@ -224,10 +226,10 @@ export class HandTracker {
         this.o.onButton(btn, this.pos.x, this.pos.y);
       } else {
         this.mode = 'paint';
-        this.o.onStart(this.pos.x, this.pos.y);
+        this.o.onStart(this.pos.x, this.pos.y, s.cameraTrigger);
       }
     } else if (was && is && this.mode === 'paint' && this.pos && lm) {
-      this.o.onMove(this.pos.x, this.pos.y);
+      this.o.onMove(this.pos.x, this.pos.y, s.cameraTrigger);
     } else if (was && !is) {
       if (this.mode === 'paint') this.o.onEnd();
       this.mode = null;
@@ -288,7 +290,9 @@ export class HandTracker {
       `FPS ${this.fps.toFixed(1)}  delegate ${delegateUsed || '-'}  hand ${lm ? 'yes' : 'no'}`,
       `trigger ${s.cameraTrigger}  candidate ${candidate ? 'ON' : 'off'}  state ${this.drawing ? 'DRAW' : 'idle'}${this.mode ? ' (' + this.mode + ')' : ''}  hyst ${this.hyst.count}`,
     ];
-    if (s.cameraTrigger === 'grip') {
+    if (s.cameraTrigger === 'palm') {
+      lines.push(`펴진 손가락 ${m.extended ?? '-'}/4 (≥ ${GESTURE_CONFIG.palm.minExtended})   index ${f(m.idx)} mid ${f(m.mid)} ring ${f(m.ring)} pinky ${f(m.pinky)} (> ${f(GESTURE_CONFIG.palm.extendRatio)})`);
+    } else if (s.cameraTrigger === 'grip') {
       lines.push(`d48(엄지-검지/손크기) ${f(m.d48)} ≤ ${f(s.gripThumbIndex)}   d12(중지) ${f(m.d12)} ≤ ${f(s.gripMiddle)}`);
     } else {
       lines.push(`index ${f(m.idx)} > ${f(GESTURE_CONFIG.index.extendRatio)}   mid ${f(m.mid)} ring ${f(m.ring)} pinky ${f(m.pinky)} (< ${f(GESTURE_CONFIG.index.foldRatio)}, ${m.folded ?? '-'}/3)`);

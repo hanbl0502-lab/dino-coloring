@@ -10,6 +10,10 @@ export const GESTURE_CONFIG = {
     foldRatio: 1.0,      // 나머지 접힘: |손목→손끝| < |손목→PIP| × 이 값
     minFolded: 2,        // 중지·약지·새끼 중 이만큼 접혀 있으면 OK (아기 손은 완벽하지 않다)
   },
+  palm: {
+    extendRatio: 1.1,    // 손가락 펴짐: |손목→손끝| > |손목→PIP| × 이 값
+    minExtended: 3,      // 검지·중지·약지·새끼 중 이만큼 펴져 있으면 "손바닥 펴기" (아기 손은 완벽하지 않다)
+  },
   grip: {
     thumbIndexMax: 0.35, // 엄지끝(4)–검지끝(8) 거리 / 손 크기(0–9) 가 이 값 이하
     middleMax: 0.55,     // 중지끝(12)–(엄지·검지 중점) 거리 / 손 크기 가 이 값 이하 (세 손가락 쥐기)
@@ -46,6 +50,23 @@ export function evalIndex(lm, aspect = 1, cfg = GESTURE_CONFIG.index) {
     active,
     point: { x: lm[8].x, y: lm[8].y },
     metrics: { idx: indexRatio, mid: others[0], ring: others[1], pinky: others[2], folded },
+  };
+}
+
+// 손바닥 모드: 손바닥을 펴고 공중에서 휘저으면 칠한다. 칠하는 점 = 손바닥 가운데
+export function evalPalm(lm, aspect = 1, cfg = GESTURE_CONFIG.palm) {
+  const w = P(lm, 0, aspect);
+  const ratio = (tip, pip) => dist(w, P(lm, tip, aspect)) / Math.max(1e-6, dist(w, P(lm, pip, aspect)));
+  const r = [ratio(8, 6), ratio(12, 10), ratio(16, 14), ratio(20, 18)];
+  const extended = r.filter((v) => v > cfg.extendRatio).length;
+  // 손바닥 가운데: 손목과 네 손가락 뿌리의 평균
+  const ids = [0, 5, 9, 13, 17];
+  const cx = ids.reduce((a, i) => a + lm[i].x, 0) / ids.length;
+  const cy = ids.reduce((a, i) => a + lm[i].y, 0) / ids.length;
+  return {
+    active: extended >= cfg.minExtended,
+    point: { x: cx, y: cy },
+    metrics: { idx: r[0], mid: r[1], ring: r[2], pinky: r[3], extended },
   };
 }
 

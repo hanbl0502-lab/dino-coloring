@@ -103,7 +103,7 @@ function nextDino() {
 
 // ── 칠하기 (펜/손가락/손 인식이 모두 이 함수들을 쓴다) ──
 // 붓 지름 배율: 펜은 압력에 따라, 손가락·카메라 손은 아기가 쉽게 채우도록 더 굵게
-const WIDTH_SCALE = { touch: 1.8, hand: 2.0, mouse: 1.0 };
+const WIDTH_SCALE = { touch: 1.8, hand: 2.0, palm: 2.8, mouse: 1.0 };
 function widthFor(type, p) {
   const base = settings.brushSize;
   if (type === 'pen') return base * (0.35 + 1.3 * p);
@@ -168,8 +168,8 @@ const tracker = new HandTracker({
   debugText: $('debug-text'),
   getSettings: () => settings,
   isBlocked: () => panel.isOpen || state.busy,
-  onStart: (x, y) => paint.start('hand', x, y, 0.6, 'hand'),
-  onMove: (x, y) => paint.move('hand', [{ x, y, p: 0.6 }], 'hand'),
+  onStart: (x, y, trig) => paint.start('hand', x, y, 0.6, trig === 'palm' ? 'palm' : 'hand'),
+  onMove: (x, y, trig) => paint.move('hand', [{ x, y, p: 0.6 }], trig === 'palm' ? 'palm' : 'hand'),
   onEnd: () => paint.end('hand'),
   onButton: (btn, x, y) => btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 999 })),
   onStatus: (t) => panel?.setStatus(t),
