@@ -1,9 +1,10 @@
 // 오프라인용 service worker
 // - 앱 파일 + 손 인식 모델: 설치 때 미리 캐시
 // - MediaPipe(jsDelivr) 번들·wasm: 설치 때 가능하면 미리 캐시, 실패하면 처음 쓸 때 캐시
+// - 앱 파일은 온라인이면 항상 새로 받고(HTTP 캐시도 건너뜀), 오프라인일 때만 캐시를 쓴다.
 // 앱을 고치면 CACHE 버전을 올린다.
 
-const CACHE = 'dino-coloring-v4';
+const CACHE = 'dino-coloring-v5';
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0'; // js/config.js 와 같게
 
 const APP_FILES = [
@@ -39,7 +40,8 @@ const CDN_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(APP_FILES);
+    // cache: 'reload' — GitHub Pages 의 HTTP 캐시(10분)에 남은 예전 파일을 받지 않게
+    await cache.addAll(APP_FILES.map((u) => new Request(u, { cache: 'reload' })));
     // CDN 은 실패해도 설치를 막지 않는다
     await Promise.allSettled(CDN_FILES.map(async (url) => {
       const res = await fetch(url, { mode: 'cors' });
@@ -66,9 +68,11 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', res.clone());
+        const res = await fetchFresh(req);
+        if (res.ok) {
+          const cache = await caches.open(CACHE);
+          cache.put('./index.html', res.clone());
+        }
         return res;
       } catch {
         return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
@@ -89,8 +93,8 @@ self.addEventListener('fetch', (event) => {
       event.respondWith(cacheFirst(req));
       return;
     }
-    // 나머지 앱 파일: 캐시로 바로 보여주고 뒤에서 새로 받아 둔다
-    event.respondWith(staleWhileRevalidate(req, event));
+    // 나머지 앱 파일: 네트워크 먼저(새 버전 바로 반영), 오프라인이면 캐시
+    event.respondWith(networkFirst(req));
   }
 });
 
@@ -105,16 +109,21 @@ async function cacheFirst(req) {
   return res;
 }
 
-async function staleWhileRevalidate(req, event) {
+// HTTP 캐시를 건너뛰고(서버에 확인) 받되, 3초 안에 안 오면 실패로 본다(느린 네트워크에서 오래 멈추지 않게)
+function fetchFresh(req) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), 3000);
+    fetch(req, { cache: 'no-cache' }).then((res) => { clearTimeout(timer); resolve(res); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
+async function networkFirst(req) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(req, { ignoreSearch: true });
-  const net = fetch(req).then((res) => {
+  try {
+    const res = await fetchFresh(req);
     if (res.ok) cache.put(req, res.clone());
     return res;
-  }).catch(() => null);
-  if (hit) {
-    event.waitUntil(net);
-    return hit;
+  } catch {
+    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
   }
-  return (await net) || Response.error();
 }

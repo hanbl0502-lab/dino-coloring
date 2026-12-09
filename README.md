@@ -94,7 +94,7 @@ git clone https://github.com/<사용자이름>/dino-coloring.git
 
 ### 3) 앱을 고친 뒤 다시 올릴 때
 
-`sw.js` 맨 위의 `CACHE` 값(`dino-coloring-v1`)을 `v2`, `v3` … 로 올린 뒤 푸시하세요. 태블릿은 다음 실행 때 새 파일을 받고, 그다음 실행부터 새 버전이 보입니다.
+`sw.js` 맨 위의 `CACHE` 값(`dino-coloring-v5` 등)을 하나 올린 뒤 푸시하세요. 앱 파일은 온라인이면 항상 서버에서 새로 받기 때문에, 배포가 끝난 뒤(1~2분) 앱을 다시 열면 바로 새 버전이 보입니다. 오프라인일 때만 저장해 둔 파일을 씁니다.
 MediaPipe 버전을 바꿀 때는 `js/config.js`의 `MP_VERSION`과 `sw.js`의 `MP_BASE`를 같이 바꿉니다.
 
 ## 태블릿에서 홈 화면에 추가하기 (갤럭시 탭 + 크롬)

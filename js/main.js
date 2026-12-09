@@ -224,7 +224,7 @@ installGuards({
 // ── 오프라인(PWA) ──
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* 오프라인 기능만 빠진다 */ });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { /* 오프라인 기능만 빠진다 */ });
   });
 }
 
