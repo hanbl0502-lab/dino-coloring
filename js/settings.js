@@ -16,6 +16,8 @@ export const DEFAULTS = {
   camMargin: 0.15,          // 카메라 프레임의 15%~85% 를 화면 전체로
   gripThumbIndex: 0.5,      // 펜 쥐기: 엄지–검지 거리 / 손 크기 임계값 (3D 기준)
   gripMiddle: 0.7,          // 펜 쥐기: 중지 끝 – 엄지·검지 중점 거리 / 손 크기 임계값 (3D 기준)
+  autoNext: true,           // 다 칠하면 "잘했어요" + 다음 공룡
+  completeAt: 0.85,         // 공룡 안쪽이 이만큼 칠해지면 다 칠한 것으로 본다
   debug: false,
 };
 
@@ -42,6 +44,8 @@ const ROWS = [
   { key: 'defaultTool', label: '처음 도구', type: 'seg', options: [['brush', '붓'], ['fill', '톡 채우기']] },
   { key: 'brushSize', label: '붓 굵기', type: 'range', min: 10, max: 70, step: 2, fmt: (v) => v },
   { key: 'clipInside', label: '선 밖으로 안 나가기', hint: '켜면 공룡 안쪽만 칠해져요', type: 'toggle' },
+  { key: 'autoNext', label: '다 칠하면 "잘했어요" + 다음 공룡', type: 'toggle' },
+  { key: 'completeAt', label: '다 칠한 기준', hint: '공룡 안쪽이 이만큼 칠해지면 다 칠한 것으로 봐요 (아래 상태에 지금 칠한 정도가 나와요)', type: 'range', min: 0.5, max: 1.0, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
   { key: 'sound', label: '효과음', type: 'toggle' },
   { key: 'voice', label: '음성 (색 이름, 칭찬)', type: 'toggle' },
   { key: 'camera', label: '카메라로 공중에서 칠하기', hint: '전면 카메라 영상은 이 기기 안에서만 처리돼요', type: 'toggle' },

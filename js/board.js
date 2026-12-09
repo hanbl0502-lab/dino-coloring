@@ -133,6 +133,7 @@ export class Board {
       this.silMask.width = this.paint.width;
       this.silMask.height = this.paint.height;
     }
+    this.silSmall = null; // 칠한 정도 계산용 작은 마스크는 다음 계산 때 다시 만든다
     const m = this.silMask.getContext('2d');
     m.setTransform(1, 0, 0, 1, 0, 0);
     m.clearRect(0, 0, this.silMask.width, this.silMask.height);
@@ -275,6 +276,36 @@ export class Board {
     const a = this.fillAnim;
     if (a && !a.done) { a.done = true; this.drawFill(a, 2000); }
     this.fillAnim = null;
+  }
+
+  // 공룡 안쪽이 얼마나 칠해졌는지 (0~1). 작은 해상도로 줄여서 빠르게 센다.
+  coverage() {
+    if (!this.dino || !this.silMask) return 0;
+    const w = 200, h = 150;
+    if (!this.covCanvas) {
+      this.covCanvas = document.createElement('canvas');
+      this.covCanvas.width = w; this.covCanvas.height = h;
+      this.covCtx = this.covCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    const c = this.covCtx;
+    if (!this.silSmall) {
+      c.clearRect(0, 0, w, h);
+      c.drawImage(this.silMask, 0, 0, w, h);
+      const d = c.getImageData(0, 0, w, h).data;
+      // 테두리에 걸친 칸은 빼고, 확실히 안쪽인 칸만 센다
+      this.silSmall = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) this.silSmall[i] = d[i * 4 + 3] > 250 ? 1 : 0;
+    }
+    c.clearRect(0, 0, w, h);
+    c.drawImage(this.paint, 0, 0, w, h);
+    const d = c.getImageData(0, 0, w, h).data;
+    let inside = 0, painted = 0;
+    for (let i = 0; i < w * h; i++) {
+      if (!this.silSmall[i]) continue;
+      inside++;
+      if (d[i * 4 + 3] > 128) painted++;
+    }
+    return inside ? painted / inside : 0;
   }
 
   // ── 기타 ──

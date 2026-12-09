@@ -19,7 +19,7 @@ export const COLORS = [
 ];
 
 const settings = loadSettings();
-const state = { color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false };
+const state = { color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
 
 const $ = (id) => document.getElementById(id);
 const board = new Board($('stage'));
@@ -60,7 +60,7 @@ onPress($('tool-brush'), () => { state.tool = 'brush'; state.eraser = false; sou
 onPress($('tool-fill'), () => { state.tool = 'fill'; state.eraser = false; sound.click(); bounce($('tool-fill')); updateTools(); });
 onPress($('tool-eraser'), () => { state.eraser = !state.eraser; sound.click(); bounce($('tool-eraser')); updateTools(); });
 onPress($('tool-done'), celebrate);
-onPress($('tool-next'), nextDino);
+onPress($('tool-next'), () => nextDino());
 
 function updateTools() {
   $('tool-brush').classList.toggle('active', state.tool === 'brush' && !state.eraser);
@@ -81,8 +81,25 @@ function celebrate() {
   setTimeout(() => sound.say('잘했어요!'), 450);
 }
 
-function nextDino() {
+// ── 다 칠했는지 확인 → 잘했어요 → 다음 공룡 ──
+// 칠할 때마다 dirty 표시만 하고, 0.7초마다 한 번 칠한 정도를 잰다(손 인식처럼 손을 안 떼고 계속 칠해도 동작).
+setInterval(() => {
+  if (!state.dirty || state.busy || state.completed || panel.isOpen) return;
+  state.dirty = false;
+  const cov = board.coverage();
+  if (settings.autoNext && cov >= settings.completeAt) {
+    state.completed = true;
+    celebrate();
+    setTimeout(() => {
+      if (state.completed && !panel.isOpen) nextDino(true);
+      else state.completed = false;
+    }, 3200);
+  }
+}, 700);
+
+function nextDino(auto = false) {
   if (state.busy) return;
+  if (!auto && state.completed) return; // 자동 넘김 대기 중에는 그대로 둔다
   state.busy = true;
   bounce($('tool-next'));
   sound.boing();
@@ -92,6 +109,8 @@ function nextDino() {
   setTimeout(() => {
     state.dino = (state.dino + 1) % DINOS.length;
     board.setDino(DINOS[state.dino]);
+    state.completed = false;
+    state.dirty = false;
     st.classList.remove('slide-out');
     void st.offsetWidth;
     st.classList.add('slide-in');
@@ -118,6 +137,7 @@ export const paint = {
     if (state.tool === 'fill') {
       const idx = board.fillAt(v, { color: COLORS[state.color].hex, erase: state.eraser });
       if (idx >= 0) {
+        setTimeout(() => { state.dirty = true; }, 350); // 채우기 애니메이션이 끝난 뒤 잰다
         if (state.eraser) { sound.erase(); fx.rainbow(x, y, 60); fx.rainbow(x, y, 90); } else { sound.fill(); fx.puff(x, y, COLORS[state.color].hex); }
       }
       return;
@@ -130,10 +150,11 @@ export const paint = {
     if (!board.hasStroke(id)) return;
     const k = state.eraser ? 1.8 : 1;
     board.extendStroke(id, pts.map((q) => ({ ...board.toView(q.x, q.y), w: widthFor(type, q.p) * k })));
+    state.dirty = true;
     const last = pts[pts.length - 1];
     this.feedback(last.x, last.y, widthFor(type, last.p) * k);
   },
-  end(id) { board.endStroke(id); },
+  end(id) { if (board.hasStroke(id)) state.dirty = true; board.endStroke(id); },
   feedback(x, y, w) {
     if (state.eraser) {
       const r = board.toClient(w, 0).x - board.toClient(0, 0).x;
@@ -156,8 +177,8 @@ new PointerInput($('board-area'), {
 // ── 부모 설정 ──
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
-  clearAll: () => { board.clear(); },
-  status: () => tracker.status,
+  clearAll: () => { board.clear(); state.completed = false; },
+  status: () => [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  '),
 });
 
 // ── 카메라 손 인식 ──
