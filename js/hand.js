@@ -178,6 +178,8 @@ export class HandTracker {
     const v = this.o.video;
     const aspect = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3;
     const lm = result?.landmarks?.[0];
+    const world = result?.worldLandmarks?.[0]; // 3D(미터) — 손 각도에 덜 민감한 거리 계산용
+    this.lastWorld = !!world;
     const W = window.innerWidth, H = window.innerHeight;
 
     if (this.o.isBlocked()) {
@@ -193,7 +195,7 @@ export class HandTracker {
     let evals = null;
     if (lm) {
       this.lastSeen = now;
-      evals = this.evaluate(lm, aspect, s);
+      evals = this.evaluate(lm, aspect, s, world);
       frameKind = ['grip', 'palm', 'index'].find((k) => evals[k] && evals[k].active) || null;
       candidate = !!frameKind;
 
@@ -218,9 +220,14 @@ export class HandTracker {
       evalRes = evals[this.kind];
       // 칠하는 점의 기준이 바뀌면 필터를 비운다(이전 점 쪽으로 끌려가지 않게)
       if (this.srcKind !== this.kind) { this.fx.reset(); this.fy.reset(); this.srcKind = this.kind; }
-      const raw = mapToScreen(evalRes.point.x, evalRes.point.y, s.camMargin, W, H);
-      const t = now / 1000;
-      this.pos = { x: this.fx.filter(raw.x, t), y: this.fy.filter(raw.y, t) };
+      // 칠하는 중인데 이번 프레임 판정이 흔들렸으면(자세가 안 맞음) 위치를 멈춰 둔다.
+      // 그 프레임의 펜 끝 추정은 엉뚱할 수 있어서, 필터에 넣으면 선이 출렁인다.
+      const holding = this.drawing && this.mode === 'paint' && !switched && frameKind !== this.kind && this.pos;
+      if (!holding) {
+        const raw = mapToScreen(evalRes.point.x, evalRes.point.y, s.camMargin, W, H);
+        const t = now / 1000;
+        this.pos = { x: this.fx.filter(raw.x, t), y: this.fy.filter(raw.y, t) };
+      }
       if (switched) this.o.onStart(this.pos.x, this.pos.y, this.kind);
     } else {
       this.fx.reset();
@@ -250,10 +257,14 @@ export class HandTracker {
         this.mode = 'paint';
         this.o.onStart(this.pos.x, this.pos.y, this.kind);
       }
-    } else if (was && is && this.mode === 'paint' && this.pos && lm && frameKind === this.kind) {
-      // 자세가 유지될 때만 선을 잇는다. 손을 풀거나 자세가 바뀌는 중(히스테리시스 대기)에는
-      // 칠하는 점 추정이 흔들리므로 그리지 않고 멈춰 있는다.
-      this.o.onMove(this.pos.x, this.pos.y, this.kind);
+    } else if (was && is && this.mode === 'paint' && this.pos && lm) {
+      if (frameKind === this.kind) {
+        // 자세 유지: 그대로 선을 잇는다. 잠깐 흔들렸던 프레임이 있었다면
+        // 마지막으로 제대로 판정된 점에서 지금 점까지 바로 이어진다(끊김 없음).
+        this.o.onMove(this.pos.x, this.pos.y, this.kind);
+      }
+      // 판정이 잠깐 흔들린 프레임은 그리지 않는다. 그때의 칠하는 점 추정은 엉뚱할 수 있고,
+      // 정말 손을 푼 것이면(히스테리시스 종료) 꼬리가 생기기 때문이다.
     } else if (was && !is) {
       if (this.mode === 'paint') this.o.onEnd();
       this.mode = null;
@@ -265,13 +276,14 @@ export class HandTracker {
   }
 
   // 설정한 방법에 따라 자세를 판정한다. auto 는 손바닥과 펜 쥐기를 둘 다 본다.
-  evaluate(lm, aspect, s) {
-    const grip = () => evalGrip(lm, aspect, { ...GESTURE_CONFIG.grip, thumbIndexMax: s.gripThumbIndex, middleMax: s.gripMiddle });
+  evaluate(lm, aspect, s, world) {
+    const grip = () => evalGrip(lm, aspect, { ...GESTURE_CONFIG.grip, thumbIndexMax: s.gripThumbIndex, middleMax: s.gripMiddle }, world);
+    const palm = () => evalPalm(lm, aspect, GESTURE_CONFIG.palm, world);
     switch (s.cameraTrigger) {
       case 'grip': return { grip: grip() };
-      case 'palm': return { palm: evalPalm(lm, aspect) };
-      case 'index': return { index: evalIndex(lm, aspect) };
-      default: return { palm: evalPalm(lm, aspect), grip: grip() }; // auto
+      case 'palm': return { palm: palm() };
+      case 'index': return { index: evalIndex(lm, aspect, GESTURE_CONFIG.index, world) };
+      default: return { palm: palm(), grip: grip() }; // auto
     }
   }
 
@@ -330,12 +342,13 @@ export class HandTracker {
       lines.push(`[손바닥] 펴진 손가락 ${pm?.extended ?? '-'}/4 (≥ ${GESTURE_CONFIG.palm.minExtended})   index ${f(pm?.idx)} mid ${f(pm?.mid)} ring ${f(pm?.ring)} pinky ${f(pm?.pinky)} (> ${f(GESTURE_CONFIG.palm.extendRatio)})`);
     }
     if (s.cameraTrigger === 'grip' || s.cameraTrigger === 'auto') {
-      lines.push(`[펜 쥐기] d48(엄지-검지/손크기) ${f(gm?.d48)} ≤ ${f(s.gripThumbIndex)}   d12(중지) ${f(gm?.d12)} ≤ ${f(s.gripMiddle)}`);
+      const ok = (b) => (b === undefined ? '-' : b ? 'O' : 'X');
+      lines.push(`[펜 쥐기] d48 ${f(gm?.d48)} ≤ ${f(s.gripThumbIndex)} ${ok(gm?.thumbOk)}   d12 ${f(gm?.d12)} ≤ ${f(s.gripMiddle)} 또는 중지접힘 ${f(gm?.midCurl)} < ${f(GESTURE_CONFIG.grip.middleCurl)} ${ok(gm?.middleOk)}   주먹아님 reach ${f(gm?.reach)} ≥ ${f(GESTURE_CONFIG.grip.reachMin)} ${ok(gm?.notFist)}`);
     }
     if (s.cameraTrigger === 'index') {
       lines.push(`index ${f(m.idx)} > ${f(GESTURE_CONFIG.index.extendRatio)}   mid ${f(m.mid)} ring ${f(m.ring)} pinky ${f(m.pinky)} (< ${f(GESTURE_CONFIG.index.foldRatio)}, ${m.folded ?? '-'}/3)`);
     }
-    lines.push(`map ${Math.round(s.camMargin * 100)}–${Math.round(100 - s.camMargin * 100)}%  video ${this.o.video.videoWidth}x${this.o.video.videoHeight}`);
+    lines.push(`3D ${this.lastWorld ? 'yes' : 'no'}  map ${Math.round(s.camMargin * 100)}–${Math.round(100 - s.camMargin * 100)}%  video ${this.o.video.videoWidth}x${this.o.video.videoHeight}`);
     this.o.debugText.textContent = lines.join('\n');
   }
 }

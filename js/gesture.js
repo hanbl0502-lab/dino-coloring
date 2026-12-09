@@ -15,8 +15,10 @@ export const GESTURE_CONFIG = {
     minExtended: 3,      // 검지·중지·약지·새끼 중 이만큼 펴져 있으면 "손바닥 펴기" (아기 손은 완벽하지 않다)
   },
   grip: {
-    thumbIndexMax: 0.35, // 엄지끝(4)–검지끝(8) 거리 / 손 크기(0–9) 가 이 값 이하
-    middleMax: 0.55,     // 중지끝(12)–(엄지·검지 중점) 거리 / 손 크기 가 이 값 이하 (세 손가락 쥐기)
+    thumbIndexMax: 0.5,  // 엄지끝(4)–검지끝(8) 거리 / 손 크기(0–9) 가 이 값 이하 (크레용 두께만큼 벌어진다)
+    middleMax: 0.7,      // 중지끝(12)–(엄지·검지 중점) 거리 / 손 크기 가 이 값 이하 (세 손가락 쥐기) …
+    middleCurl: 1.0,     // … 또는 중지가 접혀 있으면(|손목→중지끝| < |손목→중지PIP| × 이 값) 통과 (네 손가락 쥐기 등)
+    reachMin: 1.2,       // 주먹 거르기: |손목→검지끝| / |손목→검지뿌리| 가 이 값 이상 (주먹이면 손끝이 손바닥 쪽으로 말려 1 근처)
     tipExtend: 0.25,     // 펜 끝 = 엄지·검지 중점 + 손가락 방향 × 손 크기 × 이 값
   },
   hysteresis: {
@@ -30,37 +32,45 @@ export const GESTURE_CONFIG = {
   },
 };
 
-// aspect: 영상 가로/세로 비율. 정규화 좌표의 x 에 곱해 실제 비율로 거리를 잰다.
-const P = (lm, i, aspect) => ({ x: lm[i].x * aspect, y: lm[i].y });
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// 거리 재기
+// - world(3D, 미터 단위 worldLandmarks)가 있으면 그걸 쓴다: 손이 기울거나 돌아가도 비율이 거의 안 바뀐다.
+// - 없으면 화면 좌표(2D)로 잰다. aspect(영상 가로/세로)를 x 에 곱해 실제 비율로 맞춘다.
+function metricPoints(lm, aspect, world) {
+  if (world && world.length === 21) return world.map((p) => ({ x: p.x, y: p.y, z: p.z || 0 }));
+  return lm.map((p) => ({ x: p.x * aspect, y: p.y, z: 0 }));
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+const P2 = (lm, i, aspect) => ({ x: lm[i].x * aspect, y: lm[i].y });
 
-export function handSize(lm, aspect = 1) {
-  return Math.max(1e-6, dist(P(lm, 0, aspect), P(lm, 9, aspect)));
+// |손목→손끝| / |손목→PIP| (펴지면 1보다 크고, 접히면 1보다 작다)
+function fingerRatio(m, tip, pip) {
+  return dist(m[0], m[tip]) / Math.max(1e-6, dist(m[0], m[pip]));
+}
+
+export function handSize(lm, aspect = 1, world) {
+  const m = metricPoints(lm, aspect, world);
+  return Math.max(1e-6, dist(m[0], m[9]));
 }
 
 // 검지 모드: 검지만 펴고 나머지는 접었는가. 칠하는 점 = 검지 끝(8)
-export function evalIndex(lm, aspect = 1, cfg = GESTURE_CONFIG.index) {
-  const w = P(lm, 0, aspect);
-  const ratio = (tip, pip) => dist(w, P(lm, tip, aspect)) / Math.max(1e-6, dist(w, P(lm, pip, aspect)));
-  const indexRatio = ratio(8, 6);
-  const others = [ratio(12, 10), ratio(16, 14), ratio(20, 18)];
+export function evalIndex(lm, aspect = 1, cfg = GESTURE_CONFIG.index, world) {
+  const m = metricPoints(lm, aspect, world);
+  const indexRatio = fingerRatio(m, 8, 6);
+  const others = [fingerRatio(m, 12, 10), fingerRatio(m, 16, 14), fingerRatio(m, 20, 18)];
   const folded = others.filter((r) => r < cfg.foldRatio).length;
-  const active = indexRatio > cfg.extendRatio && folded >= cfg.minFolded;
   return {
-    active,
+    active: indexRatio > cfg.extendRatio && folded >= cfg.minFolded,
     point: { x: lm[8].x, y: lm[8].y },
     metrics: { idx: indexRatio, mid: others[0], ring: others[1], pinky: others[2], folded },
   };
 }
 
 // 손바닥 모드: 손바닥을 펴고 공중에서 휘저으면 칠한다. 칠하는 점 = 손바닥 가운데
-export function evalPalm(lm, aspect = 1, cfg = GESTURE_CONFIG.palm) {
-  const w = P(lm, 0, aspect);
-  const ratio = (tip, pip) => dist(w, P(lm, tip, aspect)) / Math.max(1e-6, dist(w, P(lm, pip, aspect)));
-  const r = [ratio(8, 6), ratio(12, 10), ratio(16, 14), ratio(20, 18)];
+export function evalPalm(lm, aspect = 1, cfg = GESTURE_CONFIG.palm, world) {
+  const m = metricPoints(lm, aspect, world);
+  const r = [fingerRatio(m, 8, 6), fingerRatio(m, 12, 10), fingerRatio(m, 16, 14), fingerRatio(m, 20, 18)];
   const extended = r.filter((v) => v > cfg.extendRatio).length;
-  // 손바닥 가운데: 손목과 네 손가락 뿌리의 평균
-  const ids = [0, 5, 9, 13, 17];
+  const ids = [0, 5, 9, 13, 17]; // 손목과 네 손가락 뿌리의 평균
   const cx = ids.reduce((a, i) => a + lm[i].x, 0) / ids.length;
   const cy = ids.reduce((a, i) => a + lm[i].y, 0) / ids.length;
   return {
@@ -70,25 +80,33 @@ export function evalPalm(lm, aspect = 1, cfg = GESTURE_CONFIG.palm) {
   };
 }
 
-// 펜 쥐기 모드: 엄지·검지·중지 끝이 모여 있는가(tripod grip). 칠하는 점 = 추정 펜 끝
-export function evalGrip(lm, aspect = 1, cfg = GESTURE_CONFIG.grip) {
-  const hs = handSize(lm, aspect);
-  const t4 = P(lm, 4, aspect), t8 = P(lm, 8, aspect), t12 = P(lm, 12, aspect);
-  const mid = { x: (t4.x + t8.x) / 2, y: (t4.y + t8.y) / 2 };
-  const d48 = dist(t4, t8) / hs;
-  const d12 = dist(t12, mid) / hs;
-  // 손가락 방향: 검지(6→8)와 엄지(3→4) 방향의 평균
-  const p6 = P(lm, 6, aspect), p3 = P(lm, 3, aspect);
+// 펜 쥐기 모드: 엄지·검지 끝이 모이고(크레용을 사이에 두고), 중지도 붙거나 접혀 있고,
+// 주먹은 아닌가(검지 끝이 앞으로 나와 있다). 칠하는 점 = 추정 펜 끝
+export function evalGrip(lm, aspect = 1, cfg = GESTURE_CONFIG.grip, world) {
+  const m = metricPoints(lm, aspect, world);
+  const hs = Math.max(1e-6, dist(m[0], m[9]));
+  const mid = { x: (m[4].x + m[8].x) / 2, y: (m[4].y + m[8].y) / 2, z: (m[4].z + m[8].z) / 2 };
+  const d48 = dist(m[4], m[8]) / hs;
+  const d12 = dist(m[12], mid) / hs;
+  const midCurl = fingerRatio(m, 12, 10);
+  const reach = dist(m[0], m[8]) / Math.max(1e-6, dist(m[0], m[5]));
+  const thumbOk = d48 <= cfg.thumbIndexMax;
+  const middleOk = d12 <= cfg.middleMax || midCurl < cfg.middleCurl;
+  const notFist = reach >= cfg.reachMin;
+
+  // 펜 끝(화면 좌표): 엄지·검지 끝 중점에서 손가락 방향(검지 6→8 + 엄지 3→4)으로 연장
+  const t4 = P2(lm, 4, aspect), t8 = P2(lm, 8, aspect), p6 = P2(lm, 6, aspect), p3 = P2(lm, 3, aspect);
+  const c = { x: (t4.x + t8.x) / 2, y: (t4.y + t8.y) / 2 };
   let dx = (t8.x - p6.x) + (t4.x - p3.x);
   let dy = (t8.y - p6.y) + (t4.y - p3.y);
   const len = Math.hypot(dx, dy) || 1;
   dx /= len; dy /= len;
-  const tip = { x: mid.x + dx * hs * cfg.tipExtend, y: mid.y + dy * hs * cfg.tipExtend };
-  const active = d48 <= cfg.thumbIndexMax && d12 <= cfg.middleMax;
+  const hs2 = Math.max(1e-6, Math.hypot(P2(lm, 9, aspect).x - P2(lm, 0, aspect).x, P2(lm, 9, aspect).y - P2(lm, 0, aspect).y));
+  const tip = { x: c.x + dx * hs2 * cfg.tipExtend, y: c.y + dy * hs2 * cfg.tipExtend };
   return {
-    active,
+    active: thumbOk && middleOk && notFist,
     point: { x: tip.x / aspect, y: tip.y },
-    metrics: { d48, d12, hs },
+    metrics: { d48, d12, midCurl, reach, thumbOk, middleOk, notFist, hs },
   };
 }
 

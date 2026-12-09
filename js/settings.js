@@ -14,8 +14,8 @@ export const DEFAULTS = {
   cameraTrigger: 'auto',    // auto(손바닥+펜 쥐기) | palm(손바닥 펴기) | index(검지) | grip(펜 쥐기)
   cameraPreview: true,
   camMargin: 0.15,          // 카메라 프레임의 15%~85% 를 화면 전체로
-  gripThumbIndex: 0.35,     // 펜 쥐기: 엄지–검지 거리 / 손 크기 임계값
-  gripMiddle: 0.55,         // 펜 쥐기: 중지 끝 – 엄지·검지 중점 거리 / 손 크기 임계값
+  gripThumbIndex: 0.5,      // 펜 쥐기: 엄지–검지 거리 / 손 크기 임계값 (3D 기준)
+  gripMiddle: 0.7,          // 펜 쥐기: 중지 끝 – 엄지·검지 중점 거리 / 손 크기 임계값 (3D 기준)
   debug: false,
 };
 
@@ -25,6 +25,8 @@ export function loadSettings() {
     saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
   } catch { saved = {}; }
   const s = { ...DEFAULTS };
+  // v8: 펜 쥐기 거리를 3D 로 재게 바뀌어서, 예전(2D) 임계값은 버리고 새 기본값을 쓴다
+  if ((saved.rev || 0) < 8) { delete saved.gripThumbIndex; delete saved.gripMiddle; }
   for (const k of Object.keys(DEFAULTS)) {
     if (k in saved && typeof saved[k] === typeof DEFAULTS[k]) s[k] = saved[k];
   }
@@ -32,7 +34,7 @@ export function loadSettings() {
 }
 
 export function saveSettings(s) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* 저장 못 해도 계속 */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...s, rev: 8 })); } catch { /* 저장 못 해도 계속 */ }
 }
 
 const ROWS = [
@@ -46,8 +48,8 @@ const ROWS = [
   { key: 'cameraTrigger', label: '카메라 칠하기 방법', type: 'seg', options: [['auto', '손바닥 + 펜 쥐기'], ['palm', '손바닥 펴기'], ['grip', '펜 쥐기'], ['index', '검지 펴기']] },
   { key: 'cameraPreview', label: '카메라 미리보기', type: 'toggle' },
   { key: 'camMargin', label: '카메라 범위', hint: '값이 클수록 팔을 조금만 움직여도 화면 끝까지 닿아요', type: 'range', min: 0, max: 0.3, step: 0.01, fmt: (v) => `${Math.round(v * 100)}–${Math.round(100 - v * 100)}%` },
-  { key: 'gripThumbIndex', label: '펜 쥐기: 엄지–검지 거리', hint: '디버그 화면의 d48 값이 이보다 작으면 쥔 것으로 봐요', type: 'range', min: 0.15, max: 0.8, step: 0.01, fmt: (v) => v.toFixed(2) },
-  { key: 'gripMiddle', label: '펜 쥐기: 중지 거리', hint: '디버그 화면의 d12 값이 이보다 작아야 해요', type: 'range', min: 0.2, max: 1.0, step: 0.01, fmt: (v) => v.toFixed(2) },
+  { key: 'gripThumbIndex', label: '펜 쥐기: 엄지–검지 거리', hint: '디버그 화면의 d48 값이 이보다 작으면 쥔 것으로 봐요', type: 'range', min: 0.15, max: 1.0, step: 0.01, fmt: (v) => v.toFixed(2) },
+  { key: 'gripMiddle', label: '펜 쥐기: 중지 거리', hint: '디버그 화면의 d12 값이 이보다 작거나, 중지가 접혀 있으면 OK', type: 'range', min: 0.2, max: 1.2, step: 0.01, fmt: (v) => v.toFixed(2) },
   { key: 'debug', label: '디버그 화면 (손 인식 튜닝)', type: 'toggle' },
 ];
 
