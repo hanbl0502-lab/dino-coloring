@@ -3,7 +3,7 @@
 // - MediaPipe(jsDelivr) 번들·wasm: 설치 때 가능하면 미리 캐시, 실패하면 처음 쓸 때 캐시
 // 앱을 고치면 CACHE 버전을 올린다.
 
-const CACHE = 'dino-coloring-v2';
+const CACHE = 'dino-coloring-v3';
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0'; // js/config.js 와 같게
 
 const APP_FILES = [

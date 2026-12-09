@@ -102,11 +102,12 @@ function nextDino() {
 }
 
 // ── 칠하기 (펜/손가락/손 인식이 모두 이 함수들을 쓴다) ──
+// 붓 지름 배율: 펜은 압력에 따라, 손가락·카메라 손은 아기가 쉽게 채우도록 더 굵게
+const WIDTH_SCALE = { touch: 1.8, hand: 2.0, mouse: 1.0 };
 function widthFor(type, p) {
   const base = settings.brushSize;
   if (type === 'pen') return base * (0.35 + 1.3 * p);
-  if (type === 'hand') return base * 1.3;
-  return base * 1.15;
+  return base * (WIDTH_SCALE[type] ?? WIDTH_SCALE.touch);
 }
 
 export const paint = {
