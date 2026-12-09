@@ -86,8 +86,9 @@ function celebrate() {
 setInterval(() => {
   if (!state.dirty || state.busy || state.completed || panel.isOpen) return;
   state.dirty = false;
-  const cov = board.coverage();
-  if (settings.autoNext && cov >= settings.completeAt) {
+  // 화면에 보이는 숫자(반올림한 %)와 같은 기준으로 비교한다: "100%"로 보이면 넘어간다
+  const pct = Math.round(board.coverage() * 100);
+  if (settings.autoNext && pct >= Math.round(settings.completeAt * 100)) {
     state.completed = true;
     celebrate();
     setTimeout(() => {
@@ -210,6 +211,8 @@ function onSettingChange(key) {
     case 'camera': syncCamera(); break;
     case 'cameraPreview': case 'debug': tracker.updateView(); break;
     case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
+    // 설정을 닫거나 기준을 바꾸면 지금 그림으로 다시 확인한다(이미 다 칠한 상태에서 기준을 바꾼 경우)
+    case '__close': case 'completeAt': case 'autoNext': state.dirty = true; break;
     default: break;
   }
 }

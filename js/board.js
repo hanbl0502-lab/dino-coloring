@@ -289,8 +289,25 @@ export class Board {
     }
     const c = this.covCtx;
     if (!this.silSmall) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'source-over';
       c.clearRect(0, 0, w, h);
       c.drawImage(this.silMask, 0, 0, w, h);
+      // 검은 외곽선·눈 밑은 칠해도 안 보이므로 세지 않는다
+      c.setTransform(w / VIEW_W, 0, 0, h / VIEW_H, 0, 0);
+      c.globalCompositeOperation = 'destination-out';
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.strokeStyle = '#000';
+      c.fillStyle = '#000';
+      c.lineWidth = OUTLINE_W + 4;
+      for (const p of this.dino.parts) c.stroke(p.path);
+      for (const d of this.dino.deco) {
+        if (d.kind === 'fill') c.fill(d.path);
+        else { c.lineWidth = d.width + 4; c.stroke(d.path); }
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'source-over';
       const d = c.getImageData(0, 0, w, h).data;
       // 테두리에 걸친 칸은 빼고, 확실히 안쪽인 칸만 센다
       this.silSmall = new Uint8Array(w * h);
