@@ -71,26 +71,17 @@ python3 -m http.server 8000
 
 ## GitHub Pages 배포
 
-GitHub Pages는 저장소의 **루트** 또는 `/docs` 폴더만 게시할 수 있습니다. 이 앱은 지금 `hanbl0502-lab/obsidian` 저장소의 `dino-coloring/` 폴더에 있는데, 이 저장소는 비공개이고 자동화 코드가 들어 있습니다. 그래서 **앱 전용 공개 저장소를 새로 만들어 이 폴더 내용을 루트에 두는 방법**을 권장합니다.
-(비공개 저장소에서 Pages를 쓰려면 유료 플랜이 필요하고, 그렇게 해도 게시된 사이트 자체는 누구나 볼 수 있습니다.)
+이 저장소는 `index.html`이 루트에 있어서 GitHub Pages에 그대로 게시됩니다.
+(무료 플랜에서는 저장소가 공개여야 Pages를 쓸 수 있습니다.)
 
-### 1) 새 저장소에 올리기
-
-1. GitHub에서 새 저장소를 만듭니다. 예: `dino-coloring`, **Public**, README 추가 안 함.
-2. 이 폴더 내용을 새 저장소 루트로 올립니다.
+### 1) 다른 저장소로 옮겨 올릴 때
 
 ```bash
-# obsidian 저장소를 받은 곳에서
-cp -r dino-coloring ~/dino-coloring-site
-cd ~/dino-coloring-site
-git init -b main
-git add .
-git commit -m "공룡 색칠 놀이"
-git remote add origin https://github.com/<사용자이름>/dino-coloring.git
-git push -u origin main
+git clone https://github.com/<사용자이름>/dino-coloring.git
+# 또는 이 폴더 내용을 새 저장소 루트에 복사한 뒤 push
 ```
 
-`index.html`이 저장소 루트에 있어야 합니다. `.nojekyll` 파일도 같이 올라가야 합니다(숨김 파일이라 `cp -r 폴더`로 복사하면 함께 복사됩니다).
+`index.html`이 저장소 루트에 있어야 하고, `.nojekyll` 파일도 같이 올라가야 합니다.
 
 ### 2) Settings → Pages 설정
 
