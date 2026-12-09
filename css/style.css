@@ -239,9 +239,10 @@ button {
   position: fixed;
   left: calc(10px + var(--safe-l));
   top: 58px;
-  width: 46px;
+  min-width: 46px;
+  white-space: nowrap;
   text-align: center;
-  font: 600 11px/1 system-ui, sans-serif;
+  font: 600 10px/1 system-ui, sans-serif;
   color: rgba(43, 37, 64, 0.45);
   z-index: 30;
   pointer-events: none;
