@@ -5,5 +5,5 @@
 //   새 기능                          → 가운데 자리   v0.9.1 → v0.10.0
 //   태블릿 실기 테스트(TESTING.md) 통과 → v1.0.0
 // 배포할 때마다 올리고 날짜도 바꾼다.
-self.APP_VERSION = 'v0.11.0';
+self.APP_VERSION = 'v0.12.0';
 self.APP_DATE = '2026-12-10';

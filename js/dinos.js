@@ -256,7 +256,34 @@ const ptera = {
   ],
 };
 
-export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera];
+// ───────────────────────────── 9. 파키케팔로사우루스 ─────────────────────────────
+const pachy = {
+  id: 'pachy',
+  name: '파키케팔로사우루스',
+  parts: [
+    { id: 'tail', d: 'M 300 390 C 220 400 140 450 70 565 C 60 585 80 594 100 584 C 190 545 260 525 320 525 Z' },
+    { id: 'legBack', d: ellipse(330, 595, 70, 92) },
+    { id: 'body', d: ellipse(440, 455, 190, 165) },
+    { id: 'legFront', d: ellipse(522, 605, 78, 88) },
+    { id: 'belly', d: ellipse(485, 485, 108, 118) },
+    { id: 'arm', d: ellipse(612, 455, 54, 27, -32) },
+    { id: 'knobs', d: `${spike(588, 215, 606, 185, 540, 175, 0.2)} ${spike(600, 165, 628, 140, 572, 108, 0.2)} ${spike(836, 292, 848, 318, 888, 290, 0.2)}` },
+    { id: 'head', d: 'M 565 272 C 560 212 620 190 700 192 C 790 195 845 240 848 300 C 850 355 790 387 700 387 C 610 387 568 337 565 272 Z' },
+    { id: 'dome', d: 'M 578 250 C 568 145 638 96 706 98 C 782 100 834 160 824 244 C 762 222 642 224 578 250 Z' },
+  ],
+  deco: [
+    ...eye(728, 290, 20),
+    blush(790, 338),
+    line('M 690 352 Q 752 374 822 342'),
+    dot(838, 268, 5),
+    // 머리 돌기 무늬
+    dot(640, 165, 7), dot(700, 140, 8), dot(765, 160, 7),
+    line('M 505 688 L 505 666 M 530 692 L 530 668 M 555 688 L 555 666', 6),
+    line('M 310 682 L 310 660 M 340 684 L 340 662', 6),
+  ],
+};
+
+export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera, pachy];
 
 // Path2D 를 미리 만들어 둔다.
 export function compileDino(def) {
