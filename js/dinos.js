@@ -35,6 +35,40 @@ export function spike(bx1, by1, bx2, by2, tx, ty, bulge = 0.18) {
   return `M ${r(bx1)} ${r(by1)} Q ${r(c1x)} ${r(c1y)} ${r(tx)} ${r(ty)} Q ${r(c2x)} ${r(c2y)} ${r(bx2)} ${r(by2)} Z`;
 }
 
+// 둥글게 울퉁불퉁한 원(사자 갈기 등): 원 둘레에 혹 n개
+export function bumpy(cx, cy, rad, n, amp, rotDeg = 0) {
+  const t0 = (rotDeg * Math.PI) / 180;
+  const P = (a, rr) => `${r(cx + Math.cos(a) * rr)} ${r(cy + Math.sin(a) * rr)}`;
+  let d = `M ${P(t0, rad)}`;
+  for (let i = 0; i < n; i++) {
+    const a0 = t0 + (i * 2 * Math.PI) / n, a1 = a0 + (2 * Math.PI) / n;
+    d += ` Q ${P((a0 + a1) / 2, rad + amp * 2)} ${P(a1, rad)}`;
+  }
+  return `${d} Z`;
+}
+
+// 굵기가 변하는 굽은 관(코끼리 코, 엄니): 3차 베지어 중심선을 따라 w0 → w1 굵기, 끝은 둥글게
+export function tube(p0, p1, p2, p3, w0, w1, steps = 28) {
+  const B = (t, k) => (1 - t) ** 3 * p0[k] + 3 * (1 - t) ** 2 * t * p1[k] + 3 * (1 - t) * t * t * p2[k] + t ** 3 * p3[k];
+  const left = [], right = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, e = 1e-3;
+    const x = B(t, 0), y = B(t, 1);
+    const dx = B(Math.min(1, t + e), 0) - B(Math.max(0, t - e), 0);
+    const dy = B(Math.min(1, t + e), 1) - B(Math.max(0, t - e), 1);
+    const L = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * t) / 2;
+    left.push([x - (dy / L) * w, y + (dx / L) * w]);
+    right.push([x + (dy / L) * w, y - (dx / L) * w]);
+  }
+  const pt = (q) => `${r(q[0])} ${r(q[1])}`;
+  const endR = w1 / 2;
+  let d = `M ${pt(left[0])}`;
+  for (const q of left.slice(1)) d += ` L ${pt(q)}`;
+  d += ` A ${r(endR)} ${r(endR)} 0 0 0 ${pt(right[right.length - 1])}`;
+  for (const q of right.slice(0, -1).reverse()) d += ` L ${pt(q)}`;
+  return `${d} Z`;
+}
+
 // 공통 장식: 반짝이는 눈
 function eye(cx, cy, rr) {
   return [
@@ -283,7 +317,193 @@ const pachy = {
   ],
 };
 
-export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera, pachy];
+// ═════════════════════════════ 동물 친구들 ═════════════════════════════
+
+// ───────────────────────────── 사자 ─────────────────────────────
+const lion = {
+  id: 'lion',
+  name: '사자',
+  parts: [
+    { id: 'tail', d: 'M 240 440 C 180 430 140 380 122 322 C 117 306 134 300 139 315 C 158 368 196 402 250 412 Z' },
+    { id: 'tailTuft', d: ellipse(122, 300, 26, 36, 20) },
+    { id: 'legBackFar', d: roundRect(262, 500, 64, 180, 30) },
+    { id: 'legFrontFar', d: roundRect(540, 500, 64, 180, 30) },
+    { id: 'body', d: ellipse(420, 460, 200, 118) },
+    { id: 'legBackNear', d: roundRect(310, 520, 78, 170, 36) },
+    { id: 'legFrontNear', d: roundRect(585, 520, 78, 170, 36) },
+    { id: 'belly', d: ellipse(430, 526, 130, 36) },
+    { id: 'mane', d: bumpy(690, 330, 148, 12, 20) },
+    { id: 'earLeft', d: ellipse(622, 238, 30, 30) },
+    { id: 'earRight', d: ellipse(758, 238, 30, 30) },
+    { id: 'head', d: ellipse(690, 335, 108, 100) },
+    { id: 'muzzle', d: ellipse(690, 385, 62, 44) },
+  ],
+  deco: [
+    ...eye(650, 315, 15), ...eye(730, 315, 15),
+    { kind: 'fill', d: 'M 672 360 Q 690 352 708 360 Q 700 378 690 380 Q 680 378 672 360 Z', color: '#1d1b2e' },
+    line('M 690 380 L 690 395 M 690 395 Q 676 410 662 400 M 690 395 Q 704 410 718 400', 6),
+    blush(625, 365, 20, 12), blush(755, 365, 20, 12),
+    line('M 335 690 L 335 670 M 362 690 L 362 670 M 610 690 L 610 670 M 637 690 L 637 670', 6),
+  ],
+};
+
+// ───────────────────────────── 코끼리 ─────────────────────────────
+const elephant = {
+  id: 'elephant',
+  name: '코끼리',
+  parts: [
+    { id: 'tail', d: 'M 190 420 C 150 440 135 480 130 520 C 128 532 142 534 146 522 C 152 490 168 455 200 440 Z' },
+    { id: 'legBackFar', d: roundRect(240, 500, 80, 180, 34) },
+    { id: 'legFrontFar', d: roundRect(510, 500, 80, 180, 34) },
+    { id: 'body', d: ellipse(410, 430, 230, 165) },
+    { id: 'legBackNear', d: roundRect(300, 520, 92, 175, 40) },
+    { id: 'legFrontNear', d: roundRect(565, 520, 92, 175, 40) },
+    { id: 'trunk', d: tube([760, 360], [845, 420], [835, 560], [905, 590], 64, 30) },
+    { id: 'tusk', d: tube([760, 420], [790, 455], [815, 470], [840, 462], 24, 8) },
+    { id: 'head', d: ellipse(690, 330, 125, 120) },
+    { id: 'ear', d: ellipse(612, 345, 74, 104, -8) },
+  ],
+  deco: [
+    ...eye(728, 300, 16),
+    blush(760, 360, 22, 13),
+    line('M 700 400 Q 720 412 742 402', 6),
+    line('M 330 695 L 330 675 M 360 695 L 360 675 M 595 695 L 595 675 M 625 695 L 625 675', 6),
+  ],
+};
+
+// ───────────────────────────── 하마 ─────────────────────────────
+const hippo = {
+  id: 'hippo',
+  name: '하마',
+  parts: [
+    { id: 'tail', d: 'M 195 425 L 150 450 C 145 455 150 466 158 463 L 200 445 Z' },
+    { id: 'legBackFar', d: roundRect(250, 540, 80, 130, 36) },
+    { id: 'legFrontFar', d: roundRect(540, 540, 80, 130, 36) },
+    { id: 'body', d: ellipse(420, 460, 240, 155) },
+    { id: 'legBackNear', d: roundRect(305, 555, 90, 130, 40) },
+    { id: 'legFrontNear', d: roundRect(595, 555, 90, 130, 40) },
+    { id: 'belly', d: ellipse(420, 548, 165, 42) },
+    { id: 'earLeft', d: ellipse(650, 250, 22, 30, -20) },
+    { id: 'earRight', d: ellipse(738, 246, 22, 30, 15) },
+    { id: 'head', d: ellipse(700, 350, 118, 96) },
+    { id: 'eyeBumpLeft', d: ellipse(665, 290, 32, 28) },
+    { id: 'eyeBumpRight', d: ellipse(735, 288, 32, 28) },
+    { id: 'muzzle', d: ellipse(760, 425, 120, 82) },
+  ],
+  deco: [
+    ...eye(665, 292, 12), ...eye(735, 290, 12),
+    { kind: 'fill', d: ellipse(735, 392, 11, 15, -15), color: '#1d1b2e' },
+    { kind: 'fill', d: ellipse(800, 392, 11, 15, 15), color: '#1d1b2e' },
+    line('M 690 450 Q 770 490 860 448', 6),
+    blush(670, 430, 22, 13), blush(860, 410, 20, 12),
+    line('M 335 685 L 335 665 M 365 685 L 365 665 M 625 685 L 625 665 M 655 685 L 655 665', 6),
+  ],
+};
+
+// ───────────────────────────── 매머드 ─────────────────────────────
+const mammoth = {
+  id: 'mammoth',
+  name: '매머드',
+  parts: [
+    { id: 'tail', d: 'M 190 420 C 150 440 135 480 130 520 C 128 532 142 534 146 522 C 152 490 168 455 200 440 Z' },
+    { id: 'legBackFar', d: roundRect(245, 500, 80, 180, 34) },
+    { id: 'legFrontFar', d: roundRect(505, 500, 80, 180, 34) },
+    { id: 'body', d: 'M 185 470 C 175 330 300 250 440 250 C 560 250 650 300 670 380 L 662 555 L 632 590 L 602 555 L 572 592 L 542 555 L 512 592 L 482 555 L 452 592 L 422 555 L 392 592 L 362 555 L 332 592 L 302 555 L 272 590 L 242 555 L 205 575 Z' },
+    { id: 'legBackNear', d: roundRect(305, 560, 92, 135, 40) },
+    { id: 'legFrontNear', d: roundRect(560, 560, 92, 135, 40) },
+    { id: 'trunk', d: tube([760, 400], [830, 450], [815, 570], [880, 600], 56, 28) },
+    { id: 'tusk', d: tube([720, 440], [790, 530], [890, 520], [920, 420], 30, 10) },
+    { id: 'head', d: 'M 598 410 C 588 290 640 222 710 226 C 790 230 830 300 822 380 C 814 440 768 472 706 472 C 646 472 603 452 598 410 Z' },
+    { id: 'ear', d: ellipse(650, 380, 40, 56, -10) },
+  ],
+  deco: [
+    ...eye(735, 340, 15),
+    blush(770, 395, 20, 12),
+    line('M 660 260 Q 670 240 690 238 M 700 232 Q 712 214 730 216', 6),
+    line('M 300 330 Q 310 360 300 390 M 380 290 Q 392 325 380 360 M 460 280 Q 472 315 460 350 M 540 300 Q 552 335 540 370', 5),
+    line('M 335 695 L 335 675 M 365 695 L 365 675 M 590 695 L 590 675 M 620 695 L 620 675', 6),
+  ],
+};
+
+// ───────────────────────────── 물개 ─────────────────────────────
+const seal = {
+  id: 'seal',
+  name: '물개',
+  parts: [
+    { id: 'tailFlipper', d: 'M 250 620 C 190 600 120 610 85 645 C 120 662 180 655 215 645 C 175 670 160 700 168 712 C 210 698 250 668 272 640 Z' },
+    { id: 'body', d: 'M 235 635 C 250 545 400 485 560 472 C 630 466 668 425 690 360 L 800 360 C 792 470 742 580 682 642 C 602 705 302 712 235 635 Z' },
+    { id: 'belly', d: ellipse(650, 540, 70, 95, 35) },
+    { id: 'flipperFront', d: ellipse(560, 650, 80, 32, 15) },
+    { id: 'head', d: ellipse(750, 310, 88, 78) },
+    { id: 'snout', d: ellipse(825, 335, 48, 34) },
+    { id: 'ball', d: ellipse(858, 222, 66, 66) },
+  ],
+  deco: [
+    ...eye(752, 290, 15),
+    { kind: 'fill', d: ellipse(866, 324, 12, 9), color: '#1d1b2e' },
+    line('M 820 352 Q 836 362 852 352', 5),
+    line('M 800 335 L 765 325 M 800 345 L 765 352 M 850 345 L 885 352', 4),
+    blush(785, 340, 18, 11),
+    line('M 796 200 Q 858 180 920 205 M 798 248 Q 858 270 918 244', 5),
+  ],
+};
+
+// ───────────────────────────── 강아지 ─────────────────────────────
+const dog = {
+  id: 'dog',
+  name: '강아지',
+  parts: [
+    { id: 'tail', d: 'M 232 420 C 190 400 170 350 180 300 C 183 286 199 288 198 302 C 195 345 215 380 252 394 Z' },
+    { id: 'legBackFar', d: roundRect(258, 490, 60, 190, 28) },
+    { id: 'legFrontFar', d: roundRect(540, 490, 60, 190, 28) },
+    { id: 'body', d: ellipse(420, 450, 195, 105) },
+    { id: 'legBackNear', d: roundRect(302, 500, 72, 185, 34) },
+    { id: 'legFrontNear', d: roundRect(585, 500, 72, 185, 34) },
+    { id: 'belly', d: ellipse(430, 508, 120, 32) },
+    { id: 'spot', d: ellipse(355, 418, 58, 40, -10) },
+    { id: 'collar', d: ellipse(605, 395, 26, 62, 22) },
+    { id: 'head', d: ellipse(690, 330, 100, 90) },
+    { id: 'snout', d: ellipse(768, 372, 64, 44) },
+    { id: 'ear', d: ellipse(638, 335, 38, 76, 15) },
+  ],
+  deco: [
+    ...eye(705, 302, 16),
+    { kind: 'fill', d: ellipse(826, 352, 17, 13), color: '#1d1b2e' },
+    line('M 760 392 Q 790 408 820 390', 6),
+    { kind: 'fill', d: 'M 782 400 Q 790 432 806 402 Z', color: '#ff7a9a' },
+    blush(745, 345, 18, 11),
+    line('M 325 685 L 325 665 M 350 685 L 350 665 M 608 685 L 608 665 M 633 685 L 633 665', 6),
+  ],
+};
+
+// ───────────────────────────── 고양이 ─────────────────────────────
+const cat = {
+  id: 'cat',
+  name: '고양이',
+  parts: [
+    { id: 'tail', d: 'M 590 640 C 700 655 765 600 765 530 C 765 498 796 498 797 530 C 800 622 722 695 606 684 Z' },
+    { id: 'body', d: 'M 395 685 C 355 600 375 470 440 425 L 560 425 C 625 470 645 600 605 685 Z' },
+    { id: 'belly', d: ellipse(500, 585, 62, 85) },
+    { id: 'pawLeft', d: ellipse(448, 680, 46, 26) },
+    { id: 'pawRight', d: ellipse(552, 680, 46, 26) },
+    { id: 'earLeft', d: spike(372, 248, 452, 200, 368, 110, 0.1) },
+    { id: 'earRight', d: spike(548, 200, 628, 248, 632, 110, 0.1) },
+    { id: 'head', d: ellipse(500, 305, 150, 125) },
+    { id: 'innerEarLeft', d: spike(395, 214, 432, 196, 385, 145, 0.08) },
+    { id: 'innerEarRight', d: spike(568, 196, 605, 214, 615, 145, 0.08) },
+  ],
+  deco: [
+    ...eye(448, 295, 19), ...eye(552, 295, 19),
+    { kind: 'fill', d: 'M 486 335 L 514 335 L 500 350 Z', color: '#ff7a9a' },
+    line('M 500 350 Q 488 368 472 360 M 500 350 Q 512 368 528 360', 5),
+    line('M 440 345 L 380 335 M 440 358 L 382 365 M 560 345 L 620 335 M 560 358 L 618 365', 4),
+    line('M 480 200 L 485 225 M 500 195 L 500 222 M 520 200 L 515 225', 6),
+    blush(420, 345, 22, 13), blush(580, 345, 22, 13),
+    line('M 435 690 L 435 672 M 460 690 L 460 672 M 540 690 L 540 672 M 565 690 L 565 672', 5),
+  ],
+};
+
+export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera, pachy, lion, elephant, hippo, mammoth, seal, dog, cat];
 
 // Path2D 를 미리 만들어 둔다.
 export function compileDino(def) {

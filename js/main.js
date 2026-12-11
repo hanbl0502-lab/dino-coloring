@@ -7,6 +7,7 @@ import { loadSettings, ParentPanel } from './settings.js';
 import { installGuards } from './guard.js';
 import { HandTracker } from './hand.js';
 import { StarGame } from './stars.js';
+import { BubbleGame } from './bubbles.js';
 
 export const COLORS = [
   { name: '빨강', hex: '#ff3b30' },
@@ -195,7 +196,7 @@ new PointerInput($('board-area'), {
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
   clearAll: () => { board.clear(); state.completed = false; state.dirty = true; },
-  status: () => (state.screen === 'stars' ? stars.statusText() : [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  ')),
+  status: () => (state.screen === 'stars' ? stars.statusText() : state.screen === 'bubbles' ? bubbles.statusText() : [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  ')),
 });
 
 // ── 카메라 손 인식 ──
@@ -225,12 +226,14 @@ function onSettingChange(key) {
     case 'sound': sound.soundOn = settings.sound; break;
     case 'voice': sound.voiceOn = settings.voice; if (!settings.voice) try { speechSynthesis.cancel(); } catch { /* 없음 */ } break;
     case 'camera': syncCamera(); break;
-    case 'cameraPreview': case 'debug': tracker.updateView(); stars.updateView(); break;
+    case 'cameraPreview': case 'debug': tracker.updateView(); stars.updateView(); bubbles.updateView(); break;
+    case 'bubbleCamera': bubbles.syncInputs(); break;
+    case 'showStarGame': $('go-stars').hidden = !settings.showStarGame; break;
     case 'clapInput': stars.syncInputs(); break;
-    case '__open': stars.setPaused(true); break;
+    case '__open': stars.setPaused(true); bubbles.setPaused(true); break;
     case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
     // 설정을 닫거나 기준을 바꾸면 지금 그림으로 다시 확인한다(이미 다 칠한 상태에서 기준을 바꾼 경우)
-    case '__close': stars.setPaused(false); state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
+    case '__close': stars.setPaused(false); bubbles.setPaused(false); state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
     case 'completeAt': case 'autoNext': case 'showProgress': state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
     default: break;
   }
@@ -278,12 +281,25 @@ const stars = new StarGame({
   onStatus: (t) => { if (state.screen === 'stars') panel?.setStatus(t); },
 });
 
+// ── 비눗방울을 잡아라 ──
+const bubbles = new BubbleGame({
+  root: $('bubbles-screen'),
+  canvas: $('bubbles-canvas'),
+  video: $('cam'),
+  sound,
+  fx,
+  getSettings: () => settings,
+  onStatus: (t) => { if (state.screen === 'bubbles') panel?.setStatus(t); },
+});
+$('go-stars').hidden = !settings.showStarGame;
+
 // ── 화면 바꾸기: 첫 화면 ↔ 색칠놀이 / 별을 잡아라 ──
 function showScreen(name) {
   if (state.screen === name) return;
   const prev = state.screen;
   state.screen = name;
   if (prev === 'stars') stars.exit();
+  if (prev === 'bubbles') bubbles.exit();
   if (prev === 'color') { paint.end('hand'); tracker.disable(); }
   $('home').hidden = name !== 'home';
   $('home-btn').hidden = name === 'home';
@@ -293,6 +309,8 @@ function showScreen(name) {
     state.dirty = true;
   } else if (name === 'stars') {
     stars.enter();
+  } else if (name === 'bubbles') {
+    bubbles.enter();
   }
 }
 // 첫 화면 색칠놀이 아이콘: 1번 공룡을 색칠된 모양으로 그린다
@@ -321,6 +339,7 @@ function showScreen(name) {
 function goHome() { sound.click(); showScreen('home'); }
 onPress($('go-color'), () => { bounce($('go-color')); sound.boing(); sound.say('색칠놀이!'); setTimeout(() => showScreen('color'), 250); });
 onPress($('go-stars'), () => { bounce($('go-stars')); sound.boing(); setTimeout(() => showScreen('stars'), 250); });
+onPress($('go-bubbles'), () => { bounce($('go-bubbles')); sound.boing(); setTimeout(() => showScreen('bubbles'), 250); });
 onPress($('home-btn'), goHome);
 
 // ── 오프라인(PWA) ──

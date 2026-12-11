@@ -83,7 +83,20 @@
         <svg id="home-dino" viewBox="40 90 830 620" aria-hidden="true"></svg>
         <span>색칠놀이</span>
       </button>
-      <button class="home-card night" id="go-stars" aria-label="별을 잡아라">
+      <button class="home-card bubble" id="go-bubbles" aria-label="비눗방울을 잡아라">
+        <svg viewBox="0 0 120 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="bub" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.8" stop-color="#bfe3ff" stop-opacity="0.35"/><stop offset="1" stop-color="#c9a2ff" stop-opacity="0.8"/></radialGradient>
+          </defs>
+          <circle cx="50" cy="52" r="34" fill="url(#bub)" stroke="#86c8ff" stroke-width="4"/>
+          <ellipse cx="38" cy="38" rx="9" ry="5" fill="#fff" transform="rotate(-35 38 38)"/>
+          <circle cx="92" cy="30" r="17" fill="url(#bub)" stroke="#ff8fb1" stroke-width="3.5"/>
+          <ellipse cx="86" cy="24" rx="5" ry="3" fill="#fff" transform="rotate(-35 86 24)"/>
+          <circle cx="96" cy="76" r="11" fill="url(#bub)" stroke="#8fe3a0" stroke-width="3"/>
+        </svg>
+        <span>비눗방울</span>
+      </button>
+      <button class="home-card night" id="go-stars" aria-label="별을 잡아라" hidden>
         <svg viewBox="0 0 120 100" aria-hidden="true">
           <circle cx="20" cy="20" r="2.5" fill="#fff"/><circle cx="100" cy="16" r="2" fill="#fff"/><circle cx="104" cy="80" r="2.5" fill="#fff"/><circle cx="14" cy="76" r="2" fill="#fff"/>
           <path d="M60 8 L72 36 L102 38 L79 58 L86 88 L60 72 L34 88 L41 58 L18 38 L48 36 Z" fill="#ffd60a" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
@@ -95,7 +108,12 @@
     </div>
   </div>
 
-  <!-- 별을 잡아라 -->
+  <!-- 비눗방울을 잡아라 -->
+  <div id="bubbles-screen" class="screen" hidden>
+    <canvas id="bubbles-canvas"></canvas>
+  </div>
+
+  <!-- 별을 잡아라 (부모 설정에서 켜야 첫 화면에 보인다) -->
   <div id="stars-screen" class="screen" hidden>
     <canvas id="stars-canvas"></canvas>
     <div id="star-count" aria-hidden="true"></div>

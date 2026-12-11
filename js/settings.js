@@ -21,7 +21,9 @@ export const DEFAULTS = {
   showProgress: true,       // 그림 아래 칠한 정도(막대 + %) 표시
   clapInput: 'both',        // 별을 잡아라: both(별 가까이에서 박수 동작 + 소리) | camera(동작만) | touch
   clapSensitivity: 0.5,     // 별을 잡아라: 소리 박수 민감도 0~1
-  grabCatch: true,          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다
+  grabCatch: true,
+  bubbleCamera: true,       // 비눗방울: 카메라로 손을 대서 터뜨리기
+  showStarGame: false,      // 첫 화면에 '별을 잡아라' 보이기 (숨김)          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다
   debug: false,
 };
 
@@ -60,6 +62,8 @@ const ROWS = [
   { key: 'camMargin', label: '카메라 범위', hint: '값이 클수록 팔을 조금만 움직여도 화면 끝까지 닿아요', type: 'range', min: 0, max: 0.3, step: 0.01, fmt: (v) => `${Math.round(v * 100)}–${Math.round(100 - v * 100)}%` },
   { key: 'gripThumbIndex', label: '펜 쥐기: 엄지–검지 거리', hint: '디버그 화면의 d48 값이 이보다 작으면 쥔 것으로 봐요', type: 'range', min: 0.15, max: 1.0, step: 0.01, fmt: (v) => v.toFixed(2) },
   { key: 'gripMiddle', label: '펜 쥐기: 중지 거리', hint: '디버그 화면의 d12 값이 이보다 작거나, 중지가 접혀 있으면 OK', type: 'range', min: 0.2, max: 1.2, step: 0.01, fmt: (v) => v.toFixed(2) },
+  { key: 'bubbleCamera', label: '비눗방울: 카메라로 손 대서 터뜨리기', hint: '손가락·주먹·손바닥 어디든 비눗방울에 닿으면 터져요. 끄면 터치로만 터뜨려요', type: 'toggle' },
+  { key: 'showStarGame', label: "첫 화면에 '별을 잡아라' 보이기", hint: '숨겨 둔 놀이예요. 켜면 첫 화면에 별 아이콘이 생겨요', type: 'toggle' },
   { key: 'clapInput', label: '별을 잡아라: 박수 알아듣기', hint: '두 손을 별 가까이 가져가서 박수를 쳐야 잡혀요. "소리 + 동작"은 박수 소리도 같이 나야 해요. 별은 손가락으로 톡 눌러도 잡혀요', type: 'seg', options: [['both', '소리 + 동작'], ['camera', '동작만'], ['touch', '터치만']] },
   { key: 'grabCatch', label: '별을 잡아라: 손으로 꽉 쥐어 잡기', hint: '손을 편 채로 별에 대고 주먹을 쥐면 잡혀요 (카메라)', type: 'toggle' },
   { key: 'clapSensitivity', label: '별을 잡아라: 소리 민감도', hint: '박수를 쳐도 안 잡히면 올리고, 말소리에도 잡히면 내려요 (별 화면에서 아래 상태에 소리 크기가 나와요)', type: 'range', min: 0, max: 1, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },

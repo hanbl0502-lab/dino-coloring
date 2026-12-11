@@ -109,8 +109,8 @@ export class MicClap {
 }
 
 export class CamClap {
-  constructor({ video, getSettings, onClap, onGrab, onHands, onStatus }) {
-    this.o = { video, getSettings, onClap, onGrab, onHands, onStatus };
+  constructor({ video, getSettings, onClap, onGrab, onHands, onPoints, onStatus }) {
+    this.o = { video, getSettings, onClap, onGrab, onHands, onPoints, onStatus };
     this.grabState = {}; // 손별(왼/오) { openAt, last }
     this.stream = null;
     this.running = false;
@@ -164,6 +164,7 @@ export class CamClap {
     v.srcObject = null;
     v.hidden = true;
     this.o.onHands?.([]);
+    this.o.onPoints?.([]);
   }
 
   updateView() {
@@ -213,6 +214,9 @@ export class CamClap {
       const size = Math.hypot((lm[9].x - lm[0].x) * aspect, lm[9].y - lm[0].y) || 0.1;
       return { cx, cy, size, screen: mapToScreen(cx, cy, s.camMargin, W, H) };
     });
+    // 손 마디 21개 전부의 화면 위치 (비눗방울: 손 어디든 닿으면 터진다)
+    if (this.o.onPoints) this.o.onPoints(hands.map((lm) => lm.map((q) => mapToScreen(q.x, q.y, s.camMargin, W, H))));
+
     // 손마다 편 손 / 쥔 손 판정 (잡기)
     const g = CLAP_CONFIG.grab;
     const twoClose = info.length >= 2 && Math.hypot((info[0].cx - info[1].cx) * aspect, info[0].cy - info[1].cy) / ((info[0].size + info[1].size) / 2) < g.clapRatio;
@@ -253,7 +257,7 @@ export class CamClap {
       this.lastClap = now;
       this.armedAt = 0;       // 다시 벌려야 다음 박수
       this.lastTwo = null;
-      this.o.onClap(clapAt.x, clapAt.y);
+      this.o.onClap?.(clapAt.x, clapAt.y);
     }
   }
 }

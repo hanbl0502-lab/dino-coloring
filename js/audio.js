@@ -67,6 +67,14 @@ export class Sound {
     this.tone({ type: 'sine', f0: 2093, dur: 0.18, gain: 0.05, at: 0.08 });
   }
 
+  // 비눗방울 "퐁" (큰 방울은 낮게, 작은 방울은 높게)
+  bubblePop(size = 1) {
+    if (!this.ok()) return;
+    const f = (700 + Math.random() * 300) / Math.max(0.6, size);
+    this.tone({ type: 'sine', f0: f, f1: f * 2.4, dur: 0.07, gain: 0.28 });
+    this.tone({ type: 'triangle', f0: f * 3, f1: f * 1.5, dur: 0.05, gain: 0.06, at: 0.02 });
+  }
+
   // 별을 잡았을 때 "띠리링" (모을수록 조금씩 높아진다)
   catchStar(n = 1) {
     if (!this.ok()) return;

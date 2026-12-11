@@ -28,6 +28,7 @@ const APP_FILES = [
   './js/oneEuro.js',
   './js/stars.js',
   './js/clap.js',
+  './js/bubbles.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
