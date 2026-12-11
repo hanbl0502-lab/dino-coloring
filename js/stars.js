@@ -9,6 +9,8 @@ const COUNT_WORDS = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱'
 const GOAL = 10;
 const MAX_STARS = 3;
 const SPAWN_MS = 2200;
+const MATCH_MS = 450;   // 소리 박수와 동작 박수가 이 시간 안에 같이 있어야 박수로 본다
+const NEAR = 1.8;       // 박수 친 곳(두 손 가운데)이 별에서 별 크기 × 이 값 안이어야 잡힌다
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const back = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
@@ -24,6 +26,9 @@ export class StarGame {
     this.paused = false;
     this.lastSpawn = 0;
     this.status = { mic: '', cam: '' };
+    this.lastMicClap = 0;
+    this.pendingCam = null;
+    this.handPts = [];
     this.mic = new MicClap({
       onClap: () => this.onMicClap(),
       getSensitivity: () => getSettings().clapSensitivity,
@@ -57,7 +62,7 @@ export class StarGame {
     const s = this.o.getSettings();
     const parts = [];
     if (this.mic.running) parts.push(`${this.status.mic} (소리 크기 ${this.mic.level.toFixed(2)})`);
-    else if (this.status.mic && s.clapInput !== 'camera' && s.clapInput !== 'touch') parts.push(this.status.mic);
+    else if (this.status.mic && s.clapInput === 'both') parts.push(`${this.status.mic} → 동작만 봐요`);
     if (this.cam.running) parts.push(`${this.status.cam} · 손 ${this.cam.hands}개${this.cam.ratio != null ? ` · 손 사이 ${this.cam.ratio.toFixed(2)}` : ''}`);
     else if (this.status.cam && (s.clapInput === 'camera' || s.clapInput === 'both')) parts.push(this.status.cam);
     return parts.join('  ·  ');
@@ -91,7 +96,7 @@ export class StarGame {
   // 설정에 맞게 마이크/카메라 켜고 끄기
   syncInputs() {
     const mode = this.o.getSettings().clapInput;
-    const wantMic = this.active && (mode === 'both' || mode === 'mic');
+    const wantMic = this.active && mode === 'both';
     const wantCam = this.active && (mode === 'both' || mode === 'camera');
     if (wantMic) this.mic.start(); else this.mic.stop();
     if (wantCam) this.cam.start(); else { this.cam.stop(); this.setStatus('cam', ''); }
@@ -166,23 +171,49 @@ export class StarGame {
     else this.o.fx.puff(x, y, '#fff7b0');
   }
 
+  // 별 잡기 규칙: 카메라로 본 손이 별 가까이에서 박수 "동작"을 하고,
+  // 마이크로 박수 "소리"도 같이 들려야 잡힌다. 소리만 나거나, 별에서 먼 곳의 박수는 안 잡힌다.
+  // (부모 설정 '동작만'이면 소리는 보지 않는다. 마이크를 못 쓰는 경우도 동작만 본다)
+  needSound() { return this.o.getSettings().clapInput === 'both' && this.mic.running; }
+
   onCamClap(x, y) {
     if (!this.active || this.paused) return;
-    this.claps.push({ x, y, t: performance.now() });
-    // 박수 친 곳에서 가장 가까운 별 (아기라서 멀어도 잡아 준다)
-    const list = this.idleStars();
-    if (!list.length) { this.o.fx.puff(x, y, '#fff7b0'); return; }
-    list.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
-    this.catchStar(list[0]);
+    const now = performance.now();
+    if (!this.needSound() || now - this.lastMicClap < MATCH_MS) {
+      this.lastMicClap = 0;
+      this.resolveClap(x, y);
+    } else {
+      this.pendingCam = { x, y, t: now }; // 소리가 조금 늦게 올 수 있다
+    }
   }
 
   onMicClap() {
     if (!this.active || this.paused) return;
-    // 위치를 모르니 가장 먼저 나온 별을 잡는다
-    const list = this.idleStars().sort((a, b) => a.born - b.born);
-    if (!list.length) { this.claps.push({ x: this.W / 2, y: this.H / 2, t: performance.now() }); return; }
-    this.claps.push({ x: list[0].x, y: list[0].y - this.R * 1.2, t: performance.now() });
-    this.catchStar(list[0]);
+    const now = performance.now();
+    const p = this.pendingCam;
+    if (p && now - p.t < MATCH_MS) {
+      this.pendingCam = null;
+      this.resolveClap(p.x, p.y);
+    } else {
+      this.lastMicClap = now; // 동작이 조금 늦게 올 수 있다. 소리만으로는 아무것도 안 잡힌다
+    }
+  }
+
+  resolveClap(x, y) {
+    this.claps.push({ x, y, t: performance.now() });
+    const list = this.idleStars()
+      .map((s) => ({ s, d: Math.hypot(s.x - x, s.y - y) }))
+      .filter((o) => o.d < this.R * NEAR)
+      .sort((a, b) => a.d - b.d);
+    if (list.length) this.catchStar(list[0].s);
+  }
+
+  // 손이 별 가까이 있나: 두 손이 보이면 두 손 가운데(박수 칠 곳), 한 손이면 그 손
+  nearHand(s) {
+    const h = this.handPts || [];
+    if (!h.length) return false;
+    const p = h.length >= 2 ? { x: (h[0].x + h[1].x) / 2, y: (h[0].y + h[1].y) / 2 } : h[0];
+    return Math.hypot(p.x - s.x, p.y - s.y) < this.R * NEAR;
   }
 
   catchStar(s) {
@@ -222,6 +253,7 @@ export class StarGame {
 
   // ── 카메라 손 표시 ──
   showHands(pts) {
+    this.handPts = pts;
     this.o.hands.forEach((el, i) => {
       const p = pts[i];
       el.hidden = !p || !this.active;
@@ -259,6 +291,18 @@ export class StarGame {
         const appear = Math.min(1, t / 0.55);
         const sc = (appear < 1 ? back(appear) : 1) * (1 + 0.05 * Math.sin(t * 3 + s.phase));
         const bob = Math.sin(t * 1.8 + s.phase) * R * 0.08;
+        if (this.nearHand(s)) {
+          // 손이 가까이 왔어요: 별 둘레에 반짝이는 링 (여기서 박수!)
+          x.save();
+          x.strokeStyle = `rgba(255,246,170,${0.55 + 0.35 * Math.sin(t * 10)})`;
+          x.lineWidth = 8;
+          x.setLineDash([14, 12]);
+          x.lineDashOffset = -t * 60;
+          x.beginPath();
+          x.arc(s.x, s.y + bob, R * 1.35, 0, Math.PI * 2);
+          x.stroke();
+          x.restore();
+        }
         drawStar(x, s.x, s.y + bob, R * sc, s.color, Math.sin(t * 0.9 + s.phase) * 0.12, t, true);
       } else {
         const t = (now - s.caughtAt) / 1000;
