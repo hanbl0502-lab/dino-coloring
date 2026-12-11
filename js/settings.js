@@ -19,6 +19,8 @@ export const DEFAULTS = {
   autoNext: true,           // 다 칠하면 "잘했어요" + 다음 공룡
   completeAt: 0.85,         // 공룡 안쪽이 이만큼 칠해지면 다 칠한 것으로 본다
   showProgress: true,       // 그림 아래 칠한 정도(막대 + %) 표시
+  clapInput: 'both',        // 별을 잡아라: both(소리+카메라) | mic | camera | touch
+  clapSensitivity: 0.5,     // 별을 잡아라: 소리 박수 민감도 0~1
   debug: false,
 };
 
@@ -56,6 +58,8 @@ const ROWS = [
   { key: 'camMargin', label: '카메라 범위', hint: '값이 클수록 팔을 조금만 움직여도 화면 끝까지 닿아요', type: 'range', min: 0, max: 0.3, step: 0.01, fmt: (v) => `${Math.round(v * 100)}–${Math.round(100 - v * 100)}%` },
   { key: 'gripThumbIndex', label: '펜 쥐기: 엄지–검지 거리', hint: '디버그 화면의 d48 값이 이보다 작으면 쥔 것으로 봐요', type: 'range', min: 0.15, max: 1.0, step: 0.01, fmt: (v) => v.toFixed(2) },
   { key: 'gripMiddle', label: '펜 쥐기: 중지 거리', hint: '디버그 화면의 d12 값이 이보다 작거나, 중지가 접혀 있으면 OK', type: 'range', min: 0.2, max: 1.2, step: 0.01, fmt: (v) => v.toFixed(2) },
+  { key: 'clapInput', label: '별을 잡아라: 박수 알아듣기', hint: '소리는 마이크로, 카메라는 두 손이 맞붙는 걸 봐요. 별은 손가락으로 톡 눌러도 잡혀요', type: 'seg', options: [['both', '소리 + 카메라'], ['mic', '소리만'], ['camera', '카메라만'], ['touch', '터치만']] },
+  { key: 'clapSensitivity', label: '별을 잡아라: 소리 민감도', hint: '박수를 쳐도 안 잡히면 올리고, 말소리에도 잡히면 내려요 (별 화면에서 아래 상태에 소리 크기가 나와요)', type: 'range', min: 0, max: 1, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
   { key: 'debug', label: '디버그 화면 (손 인식 튜닝)', type: 'toggle' },
 ];
 
@@ -192,7 +196,7 @@ export class ParentPanel {
 
     const note = document.createElement('p');
     note.className = 'note';
-    note.textContent = '설정은 이 기기(브라우저)에만 저장돼요. 카메라 영상은 기기 밖으로 나가지 않고, 외부 분석·추적 코드는 없어요. 톱니를 3초 동안 누르면 이 화면이 열려요.';
+    note.textContent = '설정은 이 기기(브라우저)에만 저장돼요. 카메라 영상과 마이크 소리는 기기 밖으로 나가지 않고, 외부 분석·추적 코드는 없어요. 톱니를 3초 동안 누르면 이 화면이 열려요.';
     this.body.appendChild(note);
   }
 

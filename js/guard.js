@@ -4,7 +4,7 @@
 // - 뒤로가기를 실수로 눌러도 바로 나가지 않게 history state 로 막기
 //   (1.5초 안에 뒤로가기를 한 번 더 누르면 나갈 수 있다 — 부모용 탈출구)
 
-export function installGuards({ isSettingsOpen, closeSettings, onInteract }) {
+export function installGuards({ isSettingsOpen, closeSettings, onInteract, onBack }) {
   const inPanel = (t) => t instanceof Element && !!t.closest('#settings .panel');
 
   // 길게 누르기 메뉴, 선택, 드래그
@@ -64,6 +64,7 @@ export function installGuards({ isSettingsOpen, closeSettings, onInteract }) {
     if (!armed) return;
     const now = Date.now();
     if (isSettingsOpen()) { closeSettings(); arm(); return; }
+    if (onBack?.()) { arm(); return; } // 놀이 화면이면 첫 화면으로
     if (now - lastBack < 1500) { armed = false; history.back(); return; } // 두 번 연속: 정말 나가기
     lastBack = now;
     arm();

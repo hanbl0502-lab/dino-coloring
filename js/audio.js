@@ -50,6 +50,29 @@ export class Sound {
     o.connect(g).connect(this.master);
     o.start(t);
     o.stop(t + dur + 0.02);
+    // 마이크 박수 듣기가 우리 소리에 반응하지 않도록, 소리가 나는 동안을 기록
+    this.outUntil = Math.max(this.outUntil || 0, performance.now() + (at + dur) * 1000 + 180);
+  }
+
+  // 지금 앱이 소리(효과음/음성)를 내고 있나
+  isOutputting() {
+    if (performance.now() < (this.outUntil || 0)) return true;
+    try { return 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch { return false; }
+  }
+
+  // 별이 나타날 때 "띠링"
+  twinkle() {
+    if (!this.ok()) return;
+    this.tone({ type: 'sine', f0: 1568, dur: 0.12, gain: 0.06 });
+    this.tone({ type: 'sine', f0: 2093, dur: 0.18, gain: 0.05, at: 0.08 });
+  }
+
+  // 별을 잡았을 때 "띠리링" (모을수록 조금씩 높아진다)
+  catchStar(n = 1) {
+    if (!this.ok()) return;
+    const up = Math.pow(2, Math.min(n - 1, 9) / 24);
+    [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.tone({ type: 'triangle', f0: f * up, dur: 0.12, gain: 0.16, at: i * 0.06 }));
+    this.tone({ type: 'sine', f0: 2349.3 * up, dur: 0.3, gain: 0.06, at: 0.24 });
   }
 
   // 색 고를 때 "뽁"

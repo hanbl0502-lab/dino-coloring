@@ -26,6 +26,8 @@ const APP_FILES = [
   './js/hand.js',
   './js/gesture.js',
   './js/oneEuro.js',
+  './js/stars.js',
+  './js/clap.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

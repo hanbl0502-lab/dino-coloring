@@ -15,16 +15,17 @@ const CONNECTIONS = [
   [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
 ];
 
-let landmarkerPromise = null;
+const landmarkerPromises = {};  // 손 개수(numHands)별로 하나씩
 let delegateUsed = '';
+let landmarkerPromise = null;   // 색칠용(손 1개) — 아래 getLandmarker 가 쓴다
 
-async function createLandmarker(delegate) {
+async function createLandmarker(delegate, numHands = 1) {
   const { FilesetResolver, HandLandmarker } = await import(`${MP_BASE}/vision_bundle.mjs`);
   const fileset = await FilesetResolver.forVisionTasks(MP_WASM);
   const lm = await HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: HAND_MODEL_URL, delegate },
     runningMode: 'VIDEO',
-    numHands: 1,
+    numHands,
     minHandDetectionConfidence: 0.5,
     minHandPresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
@@ -32,6 +33,17 @@ async function createLandmarker(delegate) {
   delegateUsed = delegate;
   return lm;
 }
+
+// 별 잡기(두 손 박수)용: 손 2개짜리 랜드마커. GPU 먼저, 실패하면 CPU
+export function getTwoHandLandmarker(forceCPU = false) {
+  if (!landmarkerPromises[2] || forceCPU) {
+    const p = (forceCPU ? Promise.reject(new Error('cpu')) : createLandmarker('GPU', 2)).catch(() => createLandmarker('CPU', 2));
+    landmarkerPromises[2] = p;
+    p.catch(() => { if (landmarkerPromises[2] === p) landmarkerPromises[2] = null; });
+  }
+  return landmarkerPromises[2];
+}
+export const getDelegate = () => delegateUsed;
 
 // GPU 먼저, 실패하면 CPU
 function getLandmarker(forceCPU = false) {

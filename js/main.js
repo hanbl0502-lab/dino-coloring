@@ -6,6 +6,7 @@ import { Effects } from './effects.js';
 import { loadSettings, ParentPanel } from './settings.js';
 import { installGuards } from './guard.js';
 import { HandTracker } from './hand.js';
+import { StarGame } from './stars.js';
 
 export const COLORS = [
   { name: '빨강', hex: '#ff3b30' },
@@ -19,7 +20,7 @@ export const COLORS = [
 ];
 
 const settings = loadSettings();
-const state = { color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
+const state = { screen: 'home', color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
 
 const $ = (id) => document.getElementById(id);
 const board = new Board($('stage'));
@@ -84,7 +85,7 @@ function celebrate() {
 // ── 다 칠했는지 확인 → 잘했어요 → 다음 공룡 ──
 // 칠할 때마다 dirty 표시만 하고, 0.7초마다 한 번 칠한 정도를 잰다(손 인식처럼 손을 안 떼고 계속 칠해도 동작).
 setInterval(() => {
-  if (!state.dirty || state.busy || panel.isOpen) return;
+  if (state.screen !== 'color' || !state.dirty || state.busy || panel.isOpen) return;
   state.dirty = false;
   // 화면에 보이는 숫자(반올림한 %)와 같은 기준으로 비교한다: "100%"로 보이면 넘어간다
   const pct = Math.round(board.coverage() * 100);
@@ -194,7 +195,7 @@ new PointerInput($('board-area'), {
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
   clearAll: () => { board.clear(); state.completed = false; state.dirty = true; },
-  status: () => [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  '),
+  status: () => (state.screen === 'stars' ? stars.statusText() : [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  ')),
 });
 
 // ── 카메라 손 인식 ──
@@ -204,7 +205,7 @@ const tracker = new HandTracker({
   debugCanvas: $('debug'),
   debugText: $('debug-text'),
   getSettings: () => settings,
-  isBlocked: () => panel.isOpen || state.busy,
+  isBlocked: () => panel.isOpen || state.busy || state.screen !== 'color',
   onStart: (x, y, kind) => paint.start('hand', x, y, 0.6, kind === 'palm' ? 'palm' : 'hand'),
   onMove: (x, y, kind) => paint.move('hand', [{ x, y, p: 0.6 }], kind === 'palm' ? 'palm' : 'hand'),
   onEnd: () => paint.end('hand'),
@@ -213,7 +214,7 @@ const tracker = new HandTracker({
 });
 
 function syncCamera() {
-  if (settings.camera) tracker.enable();
+  if (settings.camera && state.screen === 'color') tracker.enable();
   else tracker.disable();
   tracker.updateView();
 }
@@ -224,10 +225,13 @@ function onSettingChange(key) {
     case 'sound': sound.soundOn = settings.sound; break;
     case 'voice': sound.voiceOn = settings.voice; if (!settings.voice) try { speechSynthesis.cancel(); } catch { /* 없음 */ } break;
     case 'camera': syncCamera(); break;
-    case 'cameraPreview': case 'debug': tracker.updateView(); break;
+    case 'cameraPreview': case 'debug': tracker.updateView(); stars.updateView(); break;
+    case 'clapInput': stars.syncInputs(); break;
+    case '__open': stars.setPaused(true); break;
     case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
     // 설정을 닫거나 기준을 바꾸면 지금 그림으로 다시 확인한다(이미 다 칠한 상태에서 기준을 바꾼 경우)
-    case '__close': case 'completeAt': case 'autoNext': case 'showProgress': state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
+    case '__close': stars.setPaused(false); state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
+    case 'completeAt': case 'autoNext': case 'showProgress': state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
     default: break;
   }
 }
@@ -258,7 +262,66 @@ installGuards({
   isSettingsOpen: () => panel.isOpen,
   closeSettings: () => panel.close(),
   onInteract: () => sound.unlock(),
+  onBack: () => { if (state.screen === 'home') return false; goHome(); return true; },
 });
+
+// ── 별을 잡아라 ──
+const stars = new StarGame({
+  root: $('stars-screen'),
+  canvas: $('stars-canvas'),
+  counter: $('star-count'),
+  hands: [...document.querySelectorAll('.star-hand')],
+  video: $('cam'),
+  sound,
+  fx,
+  getSettings: () => settings,
+  onStatus: (t) => { if (state.screen === 'stars') panel?.setStatus(t); },
+});
+
+// ── 화면 바꾸기: 첫 화면 ↔ 색칠놀이 / 별을 잡아라 ──
+function showScreen(name) {
+  if (state.screen === name) return;
+  const prev = state.screen;
+  state.screen = name;
+  if (prev === 'stars') stars.exit();
+  if (prev === 'color') { paint.end('hand'); tracker.disable(); }
+  $('home').hidden = name !== 'home';
+  $('home-btn').hidden = name === 'home';
+  if (name === 'color') {
+    board.invalidateRect();
+    syncCamera();
+    state.dirty = true;
+  } else if (name === 'stars') {
+    stars.enter();
+  }
+}
+// 첫 화면 색칠놀이 아이콘: 1번 공룡을 색칠된 모양으로 그린다
+(function drawHomeDino() {
+  const svg = $('home-dino');
+  const fills = { belly: '#fff1a8', spikes: '#ffb13b', arm: '#8fe08f', head: '#8fe08f', body: '#8fe08f', tail: '#7cd67c', legBack: '#6cc46c', legFront: '#7cd67c' };
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const part of DINOS[0].parts) {
+    const el = document.createElementNS(NS, 'path');
+    el.setAttribute('d', part.d);
+    el.setAttribute('fill', fills[part.id] || '#8fe08f');
+    el.setAttribute('stroke', '#2b2540');
+    el.setAttribute('stroke-width', '14');
+    el.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(el);
+  }
+  for (const d of DINOS[0].deco) {
+    const el = document.createElementNS(NS, 'path');
+    el.setAttribute('d', d.d);
+    if (d.kind === 'fill') el.setAttribute('fill', d.color);
+    else { el.setAttribute('fill', 'none'); el.setAttribute('stroke', '#2b2540'); el.setAttribute('stroke-width', String(d.width * 1.6)); el.setAttribute('stroke-linecap', 'round'); }
+    svg.appendChild(el);
+  }
+})();
+
+function goHome() { sound.click(); showScreen('home'); }
+onPress($('go-color'), () => { bounce($('go-color')); sound.boing(); sound.say('색칠놀이!'); setTimeout(() => showScreen('color'), 250); });
+onPress($('go-stars'), () => { bounce($('go-stars')); sound.boing(); setTimeout(() => showScreen('stars'), 250); });
+onPress($('home-btn'), goHome);
 
 // ── 오프라인(PWA) ──
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -291,7 +354,4 @@ showProgress(0);
 // 버전 표시 (js/version.js)
 $('version-tag').textContent = self.APP_VERSION || '';
 $('app-version').textContent = self.APP_VERSION ? `${self.APP_VERSION} · ${self.APP_DATE}` : '';
-// 카메라는 사용자 입력 후에 켠다 (권한 요청/자동 재생 정책 때문)
-if (settings.camera) {
-  document.addEventListener('pointerdown', () => syncCamera(), { once: true, capture: true });
-}
+// 카메라·마이크는 첫 화면에서 놀이를 고른 뒤(사용자 입력 후)에 켠다
