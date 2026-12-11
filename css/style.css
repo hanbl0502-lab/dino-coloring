@@ -459,6 +459,7 @@ button {
   will-change: transform;
 }
 .star-hand[hidden] { display: none; }
+.star-hand.fist { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: #ffd60a; border-width: 5px; transition: width 0.1s, height 0.1s, margin 0.1s; }
 
 #home-btn {
   position: fixed;

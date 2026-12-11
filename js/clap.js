@@ -4,7 +4,7 @@
 // 소리와 영상은 모두 브라우저 안에서만 처리한다(기기 밖으로 나가지 않는다).
 
 import { getTwoHandLandmarker, getDelegate } from './hand.js';
-import { mapToScreen } from './gesture.js';
+import { mapToScreen, evalPalm, GESTURE_CONFIG } from './gesture.js';
 
 export const CLAP_CONFIG = {
   mic: {
@@ -20,6 +20,14 @@ export const CLAP_CONFIG = {
     lostRatio: 1.6,   // 맞붙는 순간 손 하나를 놓치는 경우: 놓치기 직전 거리가 이보다 작았으면 박수
     armMs: 1200,      // 손을 벌린 뒤 이 시간 안에 맞붙어야 박수
     cooldownMs: 450,
+  },
+  grab: {
+    openMin: 3,        // 손가락이 이만큼(4개 중) 펴져 있으면 "편 손"
+    foldRatio: 0.95,   // 손가락 끝까지 거리 / 가운데 마디까지 거리 가 이보다 작으면 접힌 손가락
+    fistMin: 3,        // 접힌 손가락이 이만큼이면 "쥔 손"
+    windowMs: 900,     // 편 손을 본 뒤 이 시간 안에 쥐어야 "잡기"
+    cooldownMs: 600,
+    clapRatio: 2.2,    // 두 손이 이보다 가까우면(박수 치는 중) 잡기로 보지 않는다
   },
 };
 
@@ -101,8 +109,9 @@ export class MicClap {
 }
 
 export class CamClap {
-  constructor({ video, getSettings, onClap, onHands, onStatus }) {
-    this.o = { video, getSettings, onClap, onHands, onStatus };
+  constructor({ video, getSettings, onClap, onGrab, onHands, onStatus }) {
+    this.o = { video, getSettings, onClap, onGrab, onHands, onStatus };
+    this.grabState = {}; // 손별(왼/오) { openAt, last }
     this.stream = null;
     this.running = false;
     this.lastRun = 0;
@@ -188,10 +197,10 @@ export class CamClap {
       }
       return;
     }
-    this.process(result?.landmarks || [], now);
+    this.process(result?.landmarks || [], now, result?.worldLandmarks || [], result?.handedness || result?.handednesses || []);
   }
 
-  process(hands, now) {
+  process(hands, now, worlds = [], handed = []) {
     const s = this.o.getSettings();
     const v = this.o.video;
     const aspect = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3;
@@ -204,7 +213,24 @@ export class CamClap {
       const size = Math.hypot((lm[9].x - lm[0].x) * aspect, lm[9].y - lm[0].y) || 0.1;
       return { cx, cy, size, screen: mapToScreen(cx, cy, s.camMargin, W, H) };
     });
-    this.o.onHands?.(info.map((h) => h.screen));
+    // 손마다 편 손 / 쥔 손 판정 (잡기)
+    const g = CLAP_CONFIG.grab;
+    const twoClose = info.length >= 2 && Math.hypot((info[0].cx - info[1].cx) * aspect, info[0].cy - info[1].cy) / ((info[0].size + info[1].size) / 2) < g.clapRatio;
+    info.forEach((h, i) => {
+      const ev = evalPalm(hands[i], aspect, GESTURE_CONFIG.palm, worlds[i]);
+      const r = [ev.metrics.idx, ev.metrics.mid, ev.metrics.ring, ev.metrics.pinky];
+      h.open = ev.metrics.extended >= g.openMin;
+      h.fist = r.filter((v) => v < g.foldRatio).length >= g.fistMin;
+      const key = handed[i]?.[0]?.categoryName || String(i);
+      const st = this.grabState[key] || (this.grabState[key] = { openAt: 0, last: 0 });
+      if (h.open) st.openAt = now;
+      else if (h.fist && !twoClose && st.openAt && now - st.openAt < g.windowMs && now - st.last > g.cooldownMs) {
+        st.last = now;
+        st.openAt = 0; // 다시 펴야 다음 잡기
+        this.o.onGrab?.(h.screen.x, h.screen.y);
+      }
+    });
+    this.o.onHands?.(info.map((h) => ({ ...h.screen, fist: h.fist && !h.open })));
     this.hands = info.length;
 
     let clapAt = null;

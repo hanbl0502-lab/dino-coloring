@@ -11,6 +11,7 @@ const MAX_STARS = 3;
 const SPAWN_MS = 2200;
 const MATCH_MS = 450;   // 소리 박수와 동작 박수가 이 시간 안에 같이 있어야 박수로 본다
 const NEAR = 1.8;       // 박수 친 곳(두 손 가운데)이 별에서 별 크기 × 이 값 안이어야 잡힌다
+const GRAB_NEAR = 1.4;  // 쥔 손이 별에서 별 크기 × 이 값 안이어야 잡힌다
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const back = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
@@ -39,6 +40,7 @@ export class StarGame {
       video,
       getSettings,
       onClap: (x, y) => this.onCamClap(x, y),
+      onGrab: (x, y) => this.onGrab(x, y),
       onHands: (pts) => this.showHands(pts),
       onStatus: (t) => this.setStatus('cam', t),
     });
@@ -80,7 +82,7 @@ export class StarGame {
     this.syncInputs();
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
-    setTimeout(() => this.o.sound.say('별을 잡아라! 박수를 쳐 봐요!'), 250);
+    setTimeout(() => this.o.sound.say(this.o.getSettings().grabCatch ? '별을 잡아라! 별 옆에서 박수 치거나, 손으로 꽉 잡아 봐요!' : '별을 잡아라! 별 옆에서 박수를 쳐 봐요!'), 250);
   }
 
   exit() {
@@ -199,6 +201,16 @@ export class StarGame {
     }
   }
 
+  // 편 손을 별 가까이 가져가서 꽉 쥐면 잡힌다 (소리는 보지 않는다)
+  onGrab(x, y) {
+    if (!this.active || this.paused || !this.o.getSettings().grabCatch) return;
+    const list = this.idleStars()
+      .map((s) => ({ s, d: Math.hypot(s.x - x, s.y - y) }))
+      .filter((o) => o.d < this.R * GRAB_NEAR)
+      .sort((a, b) => a.d - b.d);
+    if (list.length) this.catchStar(list[0].s);
+  }
+
   resolveClap(x, y) {
     this.claps.push({ x, y, t: performance.now() });
     const list = this.idleStars()
@@ -212,8 +224,9 @@ export class StarGame {
   nearHand(s) {
     const h = this.handPts || [];
     if (!h.length) return false;
-    const p = h.length >= 2 ? { x: (h[0].x + h[1].x) / 2, y: (h[0].y + h[1].y) / 2 } : h[0];
-    return Math.hypot(p.x - s.x, p.y - s.y) < this.R * NEAR;
+    const d = (p) => Math.hypot(p.x - s.x, p.y - s.y);
+    if (h.length >= 2 && d({ x: (h[0].x + h[1].x) / 2, y: (h[0].y + h[1].y) / 2 }) < this.R * NEAR) return true;
+    return this.o.getSettings().grabCatch && h.some((p) => d(p) < this.R * GRAB_NEAR);
   }
 
   catchStar(s) {
@@ -258,6 +271,7 @@ export class StarGame {
       const p = pts[i];
       el.hidden = !p || !this.active;
       if (p) el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      el.classList.toggle('fist', !!p?.fist);
     });
   }
 
