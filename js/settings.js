@@ -20,8 +20,8 @@ export const DEFAULTS = {
   completeAt: 0.85,         // 공룡 안쪽이 이만큼 칠해지면 다 칠한 것으로 본다
   showProgress: true,       // 그림 아래 칠한 정도(막대 + %) 표시
   clapInput: 'both',        // 별을 잡아라: both(별 가까이에서 박수 동작 + 소리) | camera(동작만) | touch
-  clapSensitivity: 0.5,
-  grabCatch: true,          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다     // 별을 잡아라: 소리 박수 민감도 0~1
+  clapSensitivity: 0.5,     // 별을 잡아라: 소리 박수 민감도 0~1
+  grabCatch: true,          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다
   debug: false,
 };
 
