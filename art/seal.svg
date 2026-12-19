@@ -8,6 +8,7 @@
   <path id="ball" d="M 790 88 C 836.4 88 874 125.6 874 172 C 874 218.4 836.4 256 790 256 C 743.6 256 706 218.4 706 172 C 706 125.6 743.6 88 790 88 Z" fill="none" stroke="#000"/>
   <g id="deco">
     <path d="M 648 310 C 655.7 310 662 317.2 662 326 C 662 334.8 655.7 342 648 342 C 640.3 342 634 334.8 634 326 C 634 317.2 640.3 310 648 310 Z" fill="#000"/>
+    <path d="M 628 296 Q 648 282 668 296" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 744 364 C 744 354 784 354 784 364 C 784 378 772 390 764 390 C 756 390 744 378 744 364 Z" fill="#000"/>
     <path d="M 764 388 L 764 410" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 728 412 Q 746 430 764 412 Q 782 430 796 412" fill="none" stroke="#000" stroke-width="6"/>
@@ -15,7 +16,9 @@
     <path d="M 702 406 Q 672 410 646 418" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 796 392 Q 824 386 848 392" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 796 408 Q 822 412 846 420" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 526 558 Q 536 600 540 638" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 730 116 Q 790 172 850 116" fill="none" stroke="#000" stroke-width="7"/>
     <path d="M 730 228 Q 790 172 850 228" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 708 172 Q 790 144 872 172" fill="none" stroke="#000" stroke-width="6"/>
   </g>
 </svg>

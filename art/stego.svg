@@ -1,28 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
-  <path id="plate1" d="M 278 416 C 258 368 272 304 316 284 C 354 282 372 332 362 392 Z" fill="none" stroke="#000"/>
-  <path id="plate2" d="M 344 368 C 328 296 356 218 412 200 C 456 206 472 276 450 356 Z" fill="none" stroke="#000"/>
-  <path id="plate3" d="M 432 344 C 424 260 458 176 520 164 C 566 178 576 254 548 342 Z" fill="none" stroke="#000"/>
-  <path id="plate4" d="M 526 350 C 528 274 568 206 626 204 C 668 224 668 292 634 366 Z" fill="none" stroke="#000"/>
-  <path id="plate5" d="M 616 382 C 626 322 664 274 708 278 C 742 302 732 356 692 406 Z" fill="none" stroke="#000"/>
-  <path id="tailSpikes" d="M 116 456 L 96 364 L 156 440 Z M 162 440 L 156 346 L 208 430 Z" fill="none" stroke="#000"/>
-  <path id="tail" d="M 318 462 C 234 468 158 456 102 432 C 84 424 78 444 92 464 C 148 532 232 562 328 552 Z" fill="none" stroke="#000"/>
-  <path id="legBackFar" d="M 358 536 C 356 582 358 626 362 658 C 364 672 388 678 412 678 C 434 678 450 670 450 656 C 450 622 448 580 448 536 Z" fill="none" stroke="#000"/>
-  <path id="legFrontFar" d="M 594 526 C 594 574 596 622 600 656 C 602 670 626 676 648 676 C 670 676 686 668 686 654 C 686 620 684 574 684 526 Z" fill="none" stroke="#000"/>
-  <path id="legBackNear" d="M 284 520 C 280 578 284 628 290 668 C 292 684 322 692 352 692 C 384 692 404 682 404 666 C 404 624 402 572 404 520 C 406 486 382 464 344 464 C 306 464 286 486 284 520 Z" fill="none" stroke="#000"/>
-  <path id="legFrontNear" d="M 532 522 C 530 576 534 628 540 668 C 542 684 570 692 600 692 C 630 692 650 682 650 666 C 650 622 648 572 650 522 C 652 488 628 468 592 468 C 554 468 534 488 532 522 Z" fill="none" stroke="#000"/>
-  <path id="body" d="M 264 476 C 266 376 364 316 502 318 C 636 320 726 388 726 476 C 726 550 644 590 502 590 C 358 590 262 554 264 476 Z" fill="none" stroke="#000"/>
-  <path id="belly" d="M 378 576 C 410 526 496 514 576 534 C 588 548 588 568 578 582 C 512 592 436 590 378 576 Z" fill="none" stroke="#000"/>
-  <path id="head" d="M 684 448 C 696 398 750 374 812 384 C 864 392 908 424 912 466 C 916 500 882 524 824 526 C 760 528 674 504 684 448 Z" fill="none" stroke="#000"/>
+  <path id="plate1" d="M 288 414 L 258 334 Q 288 282 328 292 L 348 378 Z" fill="none" stroke="#000"/>
+  <path id="plate2" d="M 340 364 L 320 264 Q 358 196 408 202 L 434 316 Z" fill="none" stroke="#000"/>
+  <path id="plate3" d="M 420 318 L 414 198 Q 466 132 522 146 L 542 290 Z" fill="none" stroke="#000"/>
+  <path id="plate4" d="M 524 312 L 540 212 Q 596 176 638 202 L 626 334 Z" fill="none" stroke="#000"/>
+  <path id="plate5" d="M 618 358 L 652 276 Q 700 256 728 288 L 692 396 Z" fill="none" stroke="#000"/>
+  <path id="tailSpikes" d="M 102 456 L 78 362 L 138 434 Z M 136 440 L 128 338 L 178 424 Z M 176 436 L 188 354 L 216 426 Z" fill="none" stroke="#000"/>
+  <path id="tail" d="M 328 438 C 242 442 162 438 98 446 C 74 450 72 476 92 494 C 154 548 238 564 342 544 Z" fill="none" stroke="#000"/>
+  <path id="legBackFar" d="M 358 518 C 358 570 362 618 366 652 C 368 666 392 674 416 672 C 438 670 450 660 448 644 C 444 612 440 568 440 518 Z" fill="none" stroke="#000"/>
+  <path id="legFrontFar" d="M 594 504 C 594 558 596 610 600 648 C 602 664 624 672 648 670 C 670 668 682 658 680 642 C 676 606 672 556 670 502 Z" fill="none" stroke="#000"/>
+  <path id="legBackNear" d="M 284 486 C 266 528 270 578 286 626 C 292 646 290 662 294 676 C 298 692 326 698 358 696 C 388 694 404 682 400 662 C 396 640 382 622 378 596 C 374 568 386 534 392 496 C 396 462 372 436 338 436 C 308 436 292 456 284 486 Z" fill="none" stroke="#000"/>
+  <path id="legFrontNear" d="M 526 504 C 522 554 528 608 534 656 C 536 678 558 692 592 692 C 624 692 642 680 638 658 C 632 630 618 606 616 574 C 614 540 622 504 618 476 C 614 450 594 434 568 434 C 542 434 528 464 526 504 Z" fill="none" stroke="#000"/>
+  <path id="body" d="M 264 470 C 268 364 366 284 504 288 C 622 292 708 352 728 446 C 742 510 698 564 624 574 C 534 586 416 588 332 560 C 282 544 262 514 264 470 Z" fill="none" stroke="#000"/>
+  <path id="belly" d="M 392 568 C 420 518 492 508 556 528 C 568 542 568 562 556 576 C 504 586 442 584 392 568 Z" fill="none" stroke="#000"/>
+  <path id="head" d="M 684 468 C 694 416 742 396 798 412 C 838 424 888 448 912 480 C 926 500 912 528 878 538 C 824 552 746 544 702 514 C 686 502 680 486 684 468 Z" fill="none" stroke="#000"/>
   <g id="deco">
-    <path d="M 812 430 C 819.7 430 826 437.2 826 446 C 826 454.8 819.7 462 812 462 C 804.3 462 798 454.8 798 446 C 798 437.2 804.3 430 812 430 Z" fill="#000"/>
-    <path d="M 796 418 Q 814 408 832 420" fill="none" stroke="#000" stroke-width="6"/>
-    <path d="M 884 448 C 888 448 891 451 891 454.5 C 891 458 888 461 884 461 C 880 461 877 458 877 454.5 C 877 451 880 448 884 448 Z" fill="#000"/>
-    <path d="M 814 494 Q 852 504 888 490" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 314 686 Q 326 664 340 688" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 352 690 Q 364 666 378 688" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 562 686 Q 574 664 588 688" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 600 690 Q 612 666 626 688" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 392 674 Q 404 654 416 674" fill="none" stroke="#000" stroke-width="7"/>
-    <path d="M 628 672 Q 640 652 652 672" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 806 452 C 813.2 452 819 458.7 819 467 C 819 475.3 813.2 482 806 482 C 798.8 482 793 475.3 793 467 C 793 458.7 798.8 452 806 452 Z" fill="#000"/>
+    <path d="M 790 440 Q 808 430 824 442" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 884 478 C 888 478 891 481 891 484.5 C 891 488 888 491 884 491 C 880 491 877 488 877 484.5 C 877 481 880 478 884 478 Z" fill="#000"/>
+    <path d="M 816 516 Q 856 526 894 510" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 380 294 L 372 226" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 480 278 L 474 174" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 580 296 L 590 226" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 326 690 Q 338 666 350 692" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 366 692 Q 376 668 386 690" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 564 686 Q 576 664 588 688" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 602 688 Q 614 666 626 686" fill="none" stroke="#000" stroke-width="7"/>
   </g>
 </svg>

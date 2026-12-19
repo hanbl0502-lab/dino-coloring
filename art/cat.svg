@@ -12,6 +12,9 @@
   <g id="deco">
     <path d="M 432 254 C 440.3 254 447 262.1 447 272 C 447 281.9 440.3 290 432 290 C 423.7 290 417 281.9 417 272 C 417 262.1 423.7 254 432 254 Z" fill="#000"/>
     <path d="M 568 254 C 576.3 254 583 262.1 583 272 C 583 281.9 576.3 290 568 290 C 559.7 290 553 281.9 553 272 C 553 262.1 559.7 254 568 254 Z" fill="#000"/>
+    <path d="M 476 164 L 476 200" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 500 158 L 500 206" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 524 164 L 524 200" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 480 310 C 480 302 520 302 520 310 C 520 322 508 334 500 334 C 492 334 480 322 480 310 Z" fill="#000"/>
     <path d="M 500 332 L 500 350" fill="none" stroke="#000" stroke-width="7"/>
     <path d="M 468 350 Q 484 368 500 350 Q 516 368 532 350" fill="none" stroke="#000" stroke-width="7"/>

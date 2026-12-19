@@ -16,6 +16,7 @@
     <path d="M 680 218 Q 700 206 720 218" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 832 302 C 832 292 874 292 874 302 C 874 318 862 332 853 332 C 844 332 832 318 832 302 Z" fill="#000"/>
     <path d="M 756 362 Q 804 382 848 356" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 642 436 C 656 436 664 446 664 456 C 664 466 654 474 642 474 C 630 474 620 466 620 456 C 620 446 628 436 642 436 Z" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 304 684 L 304 662" fill="none" stroke="#000" stroke-width="7"/>
     <path d="M 336 684 L 336 662" fill="none" stroke="#000" stroke-width="7"/>
     <path d="M 530 682 L 530 660" fill="none" stroke="#000" stroke-width="7"/>
