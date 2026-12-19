@@ -317,6 +317,32 @@ const pachy = {
   ],
 };
 
+// ───────────────────────────── 10. 모사사우루스 (바다 파충류) ─────────────────────────────
+const mosa = {
+  id: 'mosa',
+  name: '모사사우루스',
+  parts: [
+    { id: 'tailFin', d: 'M 235 395 C 185 370 140 320 105 262 C 160 280 210 315 250 352 Z M 235 412 C 185 438 145 478 118 535 C 170 512 215 478 252 448 Z' },
+    { id: 'flipperFar', d: ellipse(610, 335, 58, 22, -35) },
+    { id: 'backFin', d: spike(430, 322, 510, 312, 455, 240, 0.25) },
+    { id: 'body', d: 'M 215 405 C 300 335 450 302 600 310 C 700 316 765 338 790 372 C 808 400 802 438 780 456 C 735 486 652 504 560 504 C 420 504 298 464 215 415 Z' },
+    { id: 'belly', d: ellipse(530, 462, 175, 36) },
+    { id: 'flipperBack', d: ellipse(375, 486, 62, 24, 30) },
+    { id: 'flipperFront', d: ellipse(610, 506, 78, 28, 35) },
+    { id: 'head', d: 'M 700 336 C 768 306 872 316 932 362 C 952 380 942 412 912 420 C 842 440 752 446 700 432 C 662 420 658 352 700 336 Z' },
+  ],
+  deco: [
+    ...eye(782, 360, 17),
+    blush(830, 392, 22, 12),
+    line('M 790 405 Q 860 414 918 398', 6),
+    line('M 820 409 L 830 425 L 842 410 L 854 425 L 866 407', 5),
+    dot(912, 372, 5),
+    { kind: 'stroke', d: ellipse(960, 300, 11, 11), width: 4 },
+    { kind: 'stroke', d: ellipse(975, 255, 15, 15), width: 4 },
+    { kind: 'stroke', d: ellipse(948, 212, 9, 9), width: 4 },
+  ],
+};
+
 // ═════════════════════════════ 동물 친구들 ═════════════════════════════
 
 // ───────────────────────────── 사자 ─────────────────────────────
@@ -503,7 +529,7 @@ const cat = {
   ],
 };
 
-export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera, pachy, lion, elephant, hippo, mammoth, seal, dog, cat];
+export const DINOS = [trex, longneck, stego, trike, ankylo, spino, para, ptera, pachy, mosa, lion, elephant, hippo, mammoth, seal, dog, cat];
 
 // Path2D 를 미리 만들어 둔다.
 export function compileDino(def) {
