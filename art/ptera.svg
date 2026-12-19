@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <path id="wingLeft" d="M 424 388 C 336 278 218 206 98 188 C 118 256 154 338 226 392 C 296 444 374 468 432 468 Z" fill="none" stroke="#000"/>
+  <path id="wingRight" d="M 576 388 C 664 278 782 206 902 188 C 882 256 846 338 774 392 C 704 444 626 468 568 468 Z" fill="none" stroke="#000"/>
+  <path id="legLeft" d="M 442 528 C 432 574 424 612 422 642 C 420 658 436 668 456 666 C 474 664 486 652 486 634 C 486 604 488 568 492 528 Z" fill="none" stroke="#000"/>
+  <path id="legRight" d="M 508 528 C 512 568 514 604 514 634 C 514 652 526 664 544 666 C 564 668 580 658 578 642 C 576 612 568 574 558 528 Z" fill="none" stroke="#000"/>
+  <path id="body" d="M 412 448 C 412 374 452 332 500 332 C 548 332 588 374 588 448 C 588 518 552 564 500 564 C 448 564 412 518 412 448 Z" fill="none" stroke="#000"/>
+  <path id="belly" d="M 446 462 C 446 410 470 384 500 384 C 530 384 554 410 554 462 C 554 512 532 542 500 542 C 468 542 446 512 446 462 Z" fill="none" stroke="#000"/>
+  <path id="crest" d="M 476 238 C 436 176 384 128 326 110 C 310 106 306 128 324 146 C 368 188 412 228 452 268 Z" fill="none" stroke="#000"/>
+  <path id="beak" d="M 548 242 C 624 236 696 244 748 272 C 760 278 758 296 742 302 C 686 322 612 328 540 318 Z" fill="none" stroke="#000"/>
+  <path id="head" d="M 424 282 C 424 226 458 192 506 192 C 554 192 588 226 588 282 C 588 338 554 370 506 370 C 458 370 424 338 424 282 Z" fill="none" stroke="#000"/>
+  <g id="deco">
+    <path d="M 534 252 C 541.7 252 548 259.2 548 268 C 548 276.8 541.7 284 534 284 C 526.3 284 520 276.8 520 268 C 520 259.2 526.3 252 534 252 Z" fill="#000"/>
+    <path d="M 516 240 Q 536 228 554 240" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 588 284 Q 658 292 732 282" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 284 316 Q 214 276 164 250" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 776 284 Q 808 266 838 250" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 442 662 L 442 642" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 464 662 L 464 642" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 536 662 L 536 642" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 558 662 L 558 642" fill="none" stroke="#000" stroke-width="7"/>
+  </g>
+</svg>

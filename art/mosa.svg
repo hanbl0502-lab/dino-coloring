@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <path id="tailFin" d="M 218 408 C 166 362 118 296 86 226 C 128 248 168 292 204 344 C 194 374 188 402 184 426 C 148 452 112 492 92 544 C 138 524 182 486 218 438 Z" fill="none" stroke="#000"/>
+  <path id="flipperFar" d="M 556 468 C 574 516 614 552 666 566 C 682 570 688 548 674 532 C 646 502 626 474 612 444 Z" fill="none" stroke="#000"/>
+  <path id="backFin" d="M 382 322 C 398 258 432 216 466 202 C 478 198 486 214 478 232 C 468 258 468 292 478 326 Z" fill="none" stroke="#000"/>
+  <path id="body" d="M 184 416 C 216 346 318 296 466 296 C 602 296 710 342 740 406 C 756 442 732 484 686 506 C 594 548 432 546 316 510 C 242 486 196 458 184 416 Z" fill="none" stroke="#000"/>
+  <path id="belly" d="M 316 498 C 402 456 544 450 658 486 C 652 508 632 522 598 528 C 496 544 388 532 316 498 Z" fill="none" stroke="#000"/>
+  <path id="flipperBack" d="M 308 452 C 282 504 282 558 312 602 C 324 620 352 614 358 592 C 368 556 372 518 378 478 Z" fill="none" stroke="#000"/>
+  <path id="flipperFront" d="M 484 454 C 464 520 472 590 518 642 C 534 660 568 652 574 626 C 584 584 584 534 576 476 Z" fill="none" stroke="#000"/>
+  <path id="head" d="M 656 368 C 668 312 722 284 786 294 C 842 302 894 334 912 378 C 924 406 902 436 854 446 C 788 460 704 456 664 426 C 652 414 652 388 656 368 Z" fill="none" stroke="#000"/>
+  <g id="deco">
+    <path d="M 768 340 C 775.7 340 782 347.2 782 356 C 782 364.8 775.7 372 768 372 C 760.3 372 754 364.8 754 356 C 754 347.2 760.3 340 768 340 Z" fill="#000"/>
+    <path d="M 750 328 Q 768 318 788 330" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 876 366 C 880 366 883 369 883 372.5 C 883 376 880 379 876 379 C 872 379 869 376 869 372.5 C 869 369 872 366 876 366 Z" fill="#000"/>
+    <path d="M 744 416 Q 824 428 892 406" fill="none" stroke="#000" stroke-width="8"/>
+    <path d="M 786 418 L 796 438 L 808 418" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 832 416 L 842 436 L 854 414" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 386 498 Q 422 508 462 512" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 594 504 Q 624 502 646 496" fill="none" stroke="#000" stroke-width="6"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <path id="plate1" d="M 278 416 C 258 368 272 304 316 284 C 354 282 372 332 362 392 Z" fill="none" stroke="#000"/>
+  <path id="plate2" d="M 344 368 C 328 296 356 218 412 200 C 456 206 472 276 450 356 Z" fill="none" stroke="#000"/>
+  <path id="plate3" d="M 432 344 C 424 260 458 176 520 164 C 566 178 576 254 548 342 Z" fill="none" stroke="#000"/>
+  <path id="plate4" d="M 526 350 C 528 274 568 206 626 204 C 668 224 668 292 634 366 Z" fill="none" stroke="#000"/>
+  <path id="plate5" d="M 616 382 C 626 322 664 274 708 278 C 742 302 732 356 692 406 Z" fill="none" stroke="#000"/>
+  <path id="tailSpikes" d="M 116 456 L 96 364 L 156 440 Z M 162 440 L 156 346 L 208 430 Z" fill="none" stroke="#000"/>
+  <path id="tail" d="M 318 462 C 234 468 158 456 102 432 C 84 424 78 444 92 464 C 148 532 232 562 328 552 Z" fill="none" stroke="#000"/>
+  <path id="legBackFar" d="M 358 536 C 356 582 358 626 362 658 C 364 672 388 678 412 678 C 434 678 450 670 450 656 C 450 622 448 580 448 536 Z" fill="none" stroke="#000"/>
+  <path id="legFrontFar" d="M 594 526 C 594 574 596 622 600 656 C 602 670 626 676 648 676 C 670 676 686 668 686 654 C 686 620 684 574 684 526 Z" fill="none" stroke="#000"/>
+  <path id="legBackNear" d="M 284 520 C 280 578 284 628 290 668 C 292 684 322 692 352 692 C 384 692 404 682 404 666 C 404 624 402 572 404 520 C 406 486 382 464 344 464 C 306 464 286 486 284 520 Z" fill="none" stroke="#000"/>
+  <path id="legFrontNear" d="M 532 522 C 530 576 534 628 540 668 C 542 684 570 692 600 692 C 630 692 650 682 650 666 C 650 622 648 572 650 522 C 652 488 628 468 592 468 C 554 468 534 488 532 522 Z" fill="none" stroke="#000"/>
+  <path id="body" d="M 264 476 C 266 376 364 316 502 318 C 636 320 726 388 726 476 C 726 550 644 590 502 590 C 358 590 262 554 264 476 Z" fill="none" stroke="#000"/>
+  <path id="belly" d="M 378 576 C 410 526 496 514 576 534 C 588 548 588 568 578 582 C 512 592 436 590 378 576 Z" fill="none" stroke="#000"/>
+  <path id="head" d="M 684 448 C 696 398 750 374 812 384 C 864 392 908 424 912 466 C 916 500 882 524 824 526 C 760 528 674 504 684 448 Z" fill="none" stroke="#000"/>
+  <g id="deco">
+    <path d="M 812 430 C 819.7 430 826 437.2 826 446 C 826 454.8 819.7 462 812 462 C 804.3 462 798 454.8 798 446 C 798 437.2 804.3 430 812 430 Z" fill="#000"/>
+    <path d="M 796 418 Q 814 408 832 420" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 884 448 C 888 448 891 451 891 454.5 C 891 458 888 461 884 461 C 880 461 877 458 877 454.5 C 877 451 880 448 884 448 Z" fill="#000"/>
+    <path d="M 814 494 Q 852 504 888 490" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 314 686 Q 326 664 340 688" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 352 690 Q 364 666 378 688" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 562 686 Q 574 664 588 688" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 600 690 Q 612 666 626 688" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 392 674 Q 404 654 416 674" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 628 672 Q 640 652 652 672" fill="none" stroke="#000" stroke-width="7"/>
+  </g>
+</svg>

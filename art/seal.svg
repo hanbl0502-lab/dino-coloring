@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <path id="tailFlipper" d="M 278 524 C 216 496 154 494 106 520 C 90 528 96 552 118 558 C 148 566 178 566 206 562 C 166 592 132 628 118 666 C 114 680 134 690 154 680 C 206 654 256 618 298 576 Z" fill="none" stroke="#000"/>
+  <path id="body" d="M 244 552 C 266 474 378 394 494 372 C 602 352 678 402 686 488 C 694 576 620 638 476 644 C 350 650 228 616 244 552 Z" fill="none" stroke="#000"/>
+  <path id="belly" d="M 382 612 C 424 548 522 528 612 558 C 626 574 622 602 604 622 C 534 644 446 642 382 612 Z" fill="none" stroke="#000"/>
+  <path id="flipperFront" d="M 484 514 C 462 572 478 632 532 668 C 552 682 584 672 584 644 C 584 606 566 562 544 522 Z" fill="none" stroke="#000"/>
+  <path id="head" d="M 526 368 C 526 278 584 226 668 232 C 742 238 790 290 790 368 C 790 440 738 486 658 486 C 576 486 526 442 526 368 Z" fill="none" stroke="#000"/>
+  <path id="snout" d="M 652 386 C 652 346 690 326 738 332 C 784 338 814 366 814 402 C 814 438 782 462 734 462 C 686 462 652 430 652 386 Z" fill="none" stroke="#000"/>
+  <path id="ball" d="M 790 88 C 836.4 88 874 125.6 874 172 C 874 218.4 836.4 256 790 256 C 743.6 256 706 218.4 706 172 C 706 125.6 743.6 88 790 88 Z" fill="none" stroke="#000"/>
+  <g id="deco">
+    <path d="M 648 310 C 655.7 310 662 317.2 662 326 C 662 334.8 655.7 342 648 342 C 640.3 342 634 334.8 634 326 C 634 317.2 640.3 310 648 310 Z" fill="#000"/>
+    <path d="M 744 364 C 744 354 784 354 784 364 C 784 378 772 390 764 390 C 756 390 744 378 744 364 Z" fill="#000"/>
+    <path d="M 764 388 L 764 410" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 728 412 Q 746 430 764 412 Q 782 430 796 412" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 702 390 Q 672 384 644 390" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 702 406 Q 672 410 646 418" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 796 392 Q 824 386 848 392" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 796 408 Q 822 412 846 420" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 730 116 Q 790 172 850 116" fill="none" stroke="#000" stroke-width="7"/>
+    <path d="M 730 228 Q 790 172 850 228" fill="none" stroke="#000" stroke-width="7"/>
+  </g>
+</svg>
