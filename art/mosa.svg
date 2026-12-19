@@ -18,6 +18,10 @@
     <path d="M 326 518 Q 332 560 332 594" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 526 518 Q 538 574 544 624" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 556 514 Q 566 562 566 604" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 332 372 L 348 408" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 402 346 L 418 390" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 476 340 L 492 384" fill="none" stroke="#000" stroke-width="6"/>
+    <path d="M 548 352 L 562 392" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 386 498 Q 422 508 462 512" fill="none" stroke="#000" stroke-width="6"/>
     <path d="M 594 504 Q 624 502 646 496" fill="none" stroke="#000" stroke-width="6"/>
   </g>
