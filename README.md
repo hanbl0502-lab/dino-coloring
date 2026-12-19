@@ -19,7 +19,9 @@ js/stars.js             별을 잡아라 놀이
 js/clap.js              박수 알아듣기(마이크 / 카메라 두 손)
 js/bubbles.js           비눗방울을 잡아라 놀이
 js/hangul.js            한글 자음 14 + 모음 10 글자 (획별 부위)
-js/dinos.js             공룡 9종 + 모사사우루스 + 동물 7종 SVG (부위별 닫힌 영역)
+js/dinos.js             공룡 10종 + 동물 7종 (부위별 닫힌 영역, art/*.svg 에서 옮김)
+art/                    그림 원본 SVG + 미리보기 PNG (안티그래비티로 그림)
+tools/svg2js.mjs        art/*.svg → dinos.js 그림 객체 변환
 js/board.js             배경 → 색칠 → 외곽선 레이어, 브러시, 톡 채우기, PNG 내보내기
 js/input.js             Pointer Events (펜/손가락 구분, 압력, 팜 리젝션, 멀티터치)
 js/audio.js             Web Audio 효과음 합성 + Web Speech 음성(ko-KR)
@@ -187,3 +189,13 @@ MediaPipe 버전을 바꿀 때는 `js/config.js`의 `MP_VERSION`과 `sw.js`의 `
 - **음성**: 기기에 한국어 TTS 음성이 있어야 합니다(삼성 TTS 또는 Google 음성 서비스). 없으면 효과음만 납니다.
 - **전체화면**: 홈 화면 앱(PWA)으로 실행하면 처음부터 전체화면입니다. 브라우저 탭에서는 첫 터치 때 전체화면을 요청합니다.
 - **그림 유지**: 화면 회전이나 크기 변경에는 그림이 남지만, 다음 공룡으로 넘어가거나 앱을 닫으면 지워집니다. 남기고 싶으면 부모 설정에서 PNG로 저장하세요.
+
+## 그림 바꾸기 (art/ → dinos.js)
+
+17종 그림은 `art/동물id.svg` 가 원본입니다 (v0.19.0부터, 안티그래비티로 다시 그림). 규칙:
+
+- `viewBox="0 0 1000 750"`, 칠하는 부위마다 `id` 가 있는 닫힌 `<path>` 하나 (`Z` 로 끝남), 뒤에서 앞 순서
+- 칠하지 않는 장식은 `<g id="deco">` 안에 (채움은 `fill="#000"`, 선은 `stroke-width`)
+- `circle/ellipse/rect/polygon`, `transform`, `use`, `clipPath`, `mask`, 그라디언트, `text` 금지
+
+SVG를 고친 뒤 `node tools/svg2js.mjs art/lion.svg lion 사자` 로 나온 객체를 `js/dinos.js` 의 같은 이름 객체와 바꿉니다. 금지 요소가 있거나 닫히지 않은 부위가 있으면 변환기가 멈춥니다. 바꾼 뒤에는 모든 부위를 칠해서 100%가 되는지 확인합니다.
