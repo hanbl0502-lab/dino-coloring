@@ -17,6 +17,7 @@ const APP_FILES = [
   './js/config.js',
   './js/version.js',
   './js/dinos.js',
+  './js/hangul.js',
   './js/board.js',
   './js/input.js',
   './js/audio.js',

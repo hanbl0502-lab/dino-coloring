@@ -1,4 +1,8 @@
 import { DINOS } from './dinos.js';
+import { HANGUL } from './hangul.js';
+
+// 색칠 그림 묶음: 첫 화면에서 고른 놀이에 따라 바뀐다
+const SETS = { dino: DINOS, hangul: HANGUL };
 import { Board } from './board.js';
 import { PointerInput } from './input.js';
 import { Sound } from './audio.js';
@@ -21,7 +25,7 @@ export const COLORS = [
 ];
 
 const settings = loadSettings();
-const state = { screen: 'home', color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
+const state = { screen: 'home', set: 'dino', pos: { dino: 0, hangul: 0 }, color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
 
 const $ = (id) => document.getElementById(id);
 const board = new Board($('stage'));
@@ -124,8 +128,10 @@ function nextDino(auto = false) {
   st.classList.remove('wiggle', 'slide-in');
   st.classList.add('slide-out');
   setTimeout(() => {
-    state.dino = (state.dino + 1) % DINOS.length;
-    board.setDino(DINOS[state.dino]);
+    const list = SETS[state.set];
+    state.pos[state.set] = (state.pos[state.set] + 1) % list.length;
+    state.dino = state.pos[state.set];
+    board.setDino(list[state.dino]);
     state.completed = false;
     state.dirty = false;
     showProgress(0);
@@ -133,7 +139,7 @@ function nextDino(auto = false) {
     void st.offsetWidth;
     st.classList.add('slide-in');
     board.invalidateRect();
-    sound.say(DINOS[state.dino].name + '!');
+    sayPicture();
     setTimeout(() => { st.classList.remove('slide-in'); board.invalidateRect(); state.busy = false; }, 470);
   }, 340);
 }
@@ -245,7 +251,7 @@ async function savePNG() {
     if (!blob) return;
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
-    const name = `dino-${DINOS[state.dino].id}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+    const name = `dino-${SETS[state.set][state.dino].id}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -336,8 +342,27 @@ function showScreen(name) {
   }
 })();
 
+// 지금 그림 이름 읽어 주기 (한글은 "기역! 기린!")
+function sayPicture() {
+  const pic = SETS[state.set][state.dino];
+  sound.say(pic.say || `${pic.name}!`);
+}
+
+// 색칠 그림 묶음 바꾸기 (공룡·동물 ↔ 한글). 묶음마다 보던 그림 순서는 기억하고, 칠한 것은 새로 시작
+function useSet(name) {
+  if (state.set === name) return false;
+  state.set = name;
+  state.dino = state.pos[name];
+  board.setDino(SETS[name][state.dino]);
+  state.completed = false;
+  state.dirty = false;
+  showProgress(0);
+  return true;
+}
+
 function goHome() { sound.click(); showScreen('home'); }
-onPress($('go-color'), () => { bounce($('go-color')); sound.boing(); sound.say('색칠놀이!'); setTimeout(() => showScreen('color'), 250); });
+onPress($('go-color'), () => { bounce($('go-color')); sound.boing(); useSet('dino'); sound.say('색칠놀이!'); setTimeout(() => showScreen('color'), 250); });
+onPress($('go-hangul'), () => { bounce($('go-hangul')); sound.boing(); useSet('hangul'); setTimeout(() => { showScreen('color'); sayPicture(); }, 250); });
 onPress($('go-stars'), () => { bounce($('go-stars')); sound.boing(); setTimeout(() => showScreen('stars'), 250); });
 onPress($('go-bubbles'), () => { bounce($('go-bubbles')); sound.boing(); setTimeout(() => showScreen('bubbles'), 250); });
 onPress($('home-btn'), goHome);

@@ -391,7 +391,7 @@ button {
   padding: 24px;
 }
 .home-card {
-  width: clamp(200px, 34vmin, 320px);
+  width: clamp(170px, 28vmin, 300px);
   aspect-ratio: 1 / 1.1;
   border-radius: 40px;
   background: #fff;
@@ -409,6 +409,7 @@ button {
 .home-card.night span { color: #fff6c0; }
 .home-card:active { transform: scale(0.95); }
 .home-card[hidden] { display: none; }
+.home-card.hangul { background: linear-gradient(180deg, #fff8e1, #ffeef3); animation-delay: -2.2s; }
 .home-card.bubble { background: linear-gradient(180deg, #e3f6ff, #fbe9ff); animation-delay: -0.8s; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (orientation: portrait) { .home-cards { flex-direction: column; } .home-card { width: clamp(200px, 32vh, 300px); } }
