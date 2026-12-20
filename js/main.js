@@ -3,7 +3,8 @@ import { HANGUL } from './hangul.js';
 
 // 색칠 그림 묶음: 첫 화면에서 고른 놀이에 따라 바뀐다
 const SETS = { dino: DINOS, hangul: HANGUL };
-import { Board } from './board.js';
+import { Board, BG } from './board.js';
+import { StrokeGuide } from './guide.js';
 import { PointerInput } from './input.js';
 import { Sound } from './audio.js';
 import { Effects } from './effects.js';
@@ -12,6 +13,8 @@ import { installGuards } from './guard.js';
 import { HandTracker } from './hand.js';
 import { StarGame } from './stars.js';
 import { BubbleGame } from './bubbles.js';
+import { detectDevice, deviceText } from './device.js';
+import { MP_BASE, MP_WASM, HAND_MODEL_URL } from './config.js';
 
 export const COLORS = [
   { name: '빨강', hex: '#ff3b30' },
@@ -25,12 +28,21 @@ export const COLORS = [
 ];
 
 const settings = loadSettings();
+// 가벼운 모드(터치로 색칠만): 저사양 기기면 자동으로 켠다. 켜지면 미디어파이프·카메라·마이크를 아예 쓰지 않는다.
+const device = await detectDevice();
+const LITE = settings.liteMode === 'on' || (settings.liteMode === 'auto' && device.autoLite);
+document.body.classList.toggle('lite', LITE);
 const state = { screen: 'home', set: 'dino', pos: { dino: 0, hangul: 0 }, color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
 
 const $ = (id) => document.getElementById(id);
-const board = new Board($('stage'));
+const board = new Board($('stage'), { lite: LITE });
 const sound = new Sound();
-const fx = new Effects($('fx'));
+const fx = new Effects($('fx'), { lite: LITE });
+// 한글 획순 쓰기 안내
+const guide = new StrokeGuide($('layer-guide'), { lite: LITE });
+board.orderEnabled = settings.strokeOrder;
+board.onOrderChange = (o) => guide.update(board.dino, o);
+board.onFillDone = () => { state.dirty = true; if (board.order) checkOrder(); };
 sound.soundOn = settings.sound;
 sound.voiceOn = settings.voice;
 board.setDino(DINOS[0]);
@@ -96,6 +108,7 @@ setInterval(() => {
   const pct = Math.round(board.coverage() * 100);
   showProgress(pct);
   if (state.completed) return;
+  if (board.order && board.order.cur < board.order.total) return; // 획순 쓰기: 마지막 획까지 써야 끝
   if (settings.autoNext && pct >= Math.round(settings.completeAt * 100)) {
     state.completed = true;
     celebrate();
@@ -160,8 +173,9 @@ export const paint = {
     const v = board.toView(x, y);
     if (state.tool === 'fill') {
       const idx = board.fillAt(v, { color: COLORS[state.color].hex, erase: state.eraser });
-      if (idx >= 0) {
-        setTimeout(() => { state.dirty = true; }, 350); // 채우기 애니메이션이 끝난 뒤 잰다
+      if (idx === -1 && board.order) { guide.pulse(); sound.click(); return; } // 아직 차례가 아닌 획
+      if (idx >= 0 || idx === BG) {
+        if (!board.order) setTimeout(() => { state.dirty = true; }, 350); // 채우기 애니메이션이 끝난 뒤 잰다 (획순 쓰기는 onFillDone)
         if (state.eraser) { sound.erase(); fx.rainbow(x, y, 60); fx.rainbow(x, y, 90); } else { sound.fill(); fx.puff(x, y, COLORS[state.color].hex); }
       }
       return;
@@ -175,10 +189,11 @@ export const paint = {
     const k = state.eraser ? 1.8 : 1;
     board.extendStroke(id, pts.map((q) => ({ ...board.toView(q.x, q.y), w: widthFor(type, q.p) * k })));
     state.dirty = true;
+    checkOrderSoon();
     const last = pts[pts.length - 1];
     this.feedback(last.x, last.y, widthFor(type, last.p) * k);
   },
-  end(id) { if (board.hasStroke(id)) state.dirty = true; board.endStroke(id); },
+  end(id) { if (board.hasStroke(id)) { state.dirty = true; board.endStroke(id); checkOrder(); } },
   feedback(x, y, w) {
     if (state.eraser) {
       const r = board.toClient(w, 0).x - board.toClient(0, 0).x;
@@ -191,6 +206,21 @@ export const paint = {
   },
 };
 
+// 획순 쓰기: 지금 획을 거의 다 칠하면 남은 곳을 채우고 다음 획으로
+let orderTimer = 0;
+function checkOrderSoon() {
+  if (!board.order || orderTimer) return;
+  orderTimer = setTimeout(() => { orderTimer = 0; checkOrder(); }, 250);
+}
+function checkOrder() {
+  if (!board.order || state.eraser) return;
+  if (board.checkOrder(COLORS[state.color].hex)) {
+    state.dirty = true;
+    const o = board.order;
+    if (o.cur < o.total) { sound.twinkle(); sound.say(`${o.cur + 1}번!`); }
+  }
+}
+
 new PointerInput($('board-area'), {
   down: (id, x, y, p, type) => paint.start(id, x, y, p, type),
   move: (id, pts, type) => paint.move(id, pts, type),
@@ -201,9 +231,13 @@ new PointerInput($('board-area'), {
 // ── 부모 설정 ──
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
-  clearAll: () => { board.clear(); state.completed = false; state.dirty = true; },
-  status: () => (state.screen === 'stars' ? stars.statusText() : state.screen === 'bubbles' ? bubbles.statusText() : [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, tracker.status].filter(Boolean).join('  ·  ')),
-});
+  clearAll: () => { board.clear(); board.resetOrder(); state.completed = false; state.dirty = true; },
+  status: () => [
+    state.screen === 'stars' ? stars.statusText() : state.screen === 'bubbles' ? bubbles.statusText()
+      : [`지금 칠한 정도: ${Math.round(board.coverage() * 100)}% (기준 ${Math.round(settings.completeAt * 100)}%)`, !LITE && tracker.status].filter(Boolean).join('  ·  '),
+    deviceText(device, LITE),
+  ].join('\n'),
+}, { lite: LITE });
 
 // ── 카메라 손 인식 ──
 const tracker = new HandTracker({
@@ -221,7 +255,7 @@ const tracker = new HandTracker({
 });
 
 function syncCamera() {
-  if (settings.camera && state.screen === 'color') tracker.enable();
+  if (!LITE && settings.camera && state.screen === 'color') tracker.enable();
   else tracker.disable();
   tracker.updateView();
 }
@@ -234,9 +268,11 @@ function onSettingChange(key) {
     case 'camera': syncCamera(); break;
     case 'cameraPreview': case 'debug': tracker.updateView(); stars.updateView(); bubbles.updateView(); break;
     case 'bubbleCamera': bubbles.syncInputs(); break;
-    case 'showStarGame': $('go-stars').hidden = !settings.showStarGame; break;
+    case 'showStarGame': $('go-stars').hidden = LITE || !settings.showStarGame; break;
+    case 'liteMode': panel.setStatus('앱을 다시 여는 중…'); setTimeout(() => location.reload(), 400); break;
     case 'clapInput': stars.syncInputs(); break;
     case '__open': stars.setPaused(true); bubbles.setPaused(true); break;
+    case 'strokeOrder': board.setOrderEnabled(settings.strokeOrder); break;
     case 'defaultTool': state.tool = settings.defaultTool; state.eraser = false; updateTools(); break;
     // 설정을 닫거나 기준을 바꾸면 지금 그림으로 다시 확인한다(이미 다 칠한 상태에서 기준을 바꾼 경우)
     case '__close': stars.setPaused(false); bubbles.setPaused(false); state.dirty = true; showProgress(Math.round(board.coverage() * 100)); break;
@@ -297,11 +333,13 @@ const bubbles = new BubbleGame({
   getSettings: () => settings,
   onStatus: (t) => { if (state.screen === 'bubbles') panel?.setStatus(t); },
 });
-$('go-stars').hidden = !settings.showStarGame;
+$('go-stars').hidden = LITE || !settings.showStarGame;
+$('go-bubbles').hidden = LITE; // 비눗방울은 카메라 놀이라 가벼운 모드에서는 숨긴다
 
 // ── 화면 바꾸기: 첫 화면 ↔ 색칠놀이 / 별을 잡아라 ──
 function showScreen(name) {
   if (state.screen === name) return;
+  if (LITE && (name === 'stars' || name === 'bubbles')) return; // 가벼운 모드: 카메라 놀이는 없다
   const prev = state.screen;
   state.screen = name;
   if (prev === 'stars') stars.exit();
@@ -399,3 +437,11 @@ showProgress(0);
 $('version-tag').textContent = self.APP_VERSION || '';
 $('app-version').textContent = self.APP_VERSION ? `${self.APP_VERSION} · ${self.APP_DATE}` : '';
 // 카메라·마이크는 첫 화면에서 놀이를 고른 뒤(사용자 입력 후)에 켠다
+// 손 인식 파일(약 18MB)은 service worker 가 미리 받지 않는다. 가벼운 모드가 아니면 잠시 뒤 조용히 받아 둔다(오프라인 대비).
+if (!LITE && 'serviceWorker' in navigator) {
+  setTimeout(() => {
+    for (const u of [HAND_MODEL_URL, `${MP_BASE}/vision_bundle.mjs`, `${MP_WASM}/vision_wasm_internal.js`, `${MP_WASM}/vision_wasm_internal.wasm`]) {
+      fetch(u, { mode: 'cors' }).catch(() => { /* 오프라인이면 다음에 */ });
+    }
+  }, 8000);
+}

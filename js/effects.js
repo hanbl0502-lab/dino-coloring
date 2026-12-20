@@ -2,10 +2,12 @@
 
 const RAINBOW = ['#ff5a5a', '#ffb13b', '#ffe14d', '#4cd07a', '#5aa9ff', '#9b6bff'];
 const MAX = 700;
+const MAX_LITE = 120;
 
 export class Effects {
-  constructor(canvas) {
+  constructor(canvas, { lite = false } = {}) {
     this.c = canvas;
+    this.lite = lite;           // 가벼운 모드: 입자 수를 줄이고 해상도도 낮춘다
     this.x = canvas.getContext('2d');
     this.ps = [];
     this.running = false;
@@ -15,13 +17,14 @@ export class Effects {
   }
 
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.lite ? 1 : 2);
     this.dpr = dpr;
     this.c.width = Math.round(window.innerWidth * dpr);
     this.c.height = Math.round(window.innerHeight * dpr);
   }
 
   add(p) {
+    if (this.lite && (this.ps.length >= MAX_LITE || Math.random() < 0.5)) return;
     if (this.ps.length >= MAX) this.ps.shift();
     this.ps.push(p);
     if (!this.running) {

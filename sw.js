@@ -1,11 +1,13 @@
 // 오프라인용 service worker
-// - 앱 파일 + 손 인식 모델: 설치 때 미리 캐시
-// - MediaPipe(jsDelivr) 번들·wasm: 설치 때 가능하면 미리 캐시, 실패하면 처음 쓸 때 캐시
+// - 앱 파일: 설치 때 미리 캐시
+// - 손 인식 모델 + MediaPipe(jsDelivr) 번들·wasm(합쳐서 약 18MB): 미리 받지 않고 처음 쓸 때 캐시한다.
+//   가벼운 모드(터치로 색칠만) 기기는 아예 받지 않는다. 버전이 고정이라 앱 버전이 바뀌어도 지우지 않는 캐시(MP_CACHE)에 둔다.
 // - 앱 파일은 온라인이면 항상 새로 받고(HTTP 캐시도 건너뜀), 오프라인일 때만 캐시를 쓴다.
 // 앱을 고치면 js/version.js 의 APP_VERSION 을 올린다(캐시 이름이 그 값을 따른다).
 
 importScripts('./js/version.js');
 const CACHE = `dino-coloring-${self.APP_VERSION}`;
+const MP_CACHE = 'dino-coloring-mp-1.3.0';
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0'; // js/config.js 와 같게
 
 const APP_FILES = [
@@ -30,17 +32,12 @@ const APP_FILES = [
   './js/stars.js',
   './js/clap.js',
   './js/bubbles.js',
+  './js/device.js',
+  './js/guide.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
-  './assets/models/hand_landmarker.task',
-];
-
-const CDN_FILES = [
-  `${MP_BASE}/vision_bundle.mjs`,
-  `${MP_BASE}/wasm/vision_wasm_internal.js`,
-  `${MP_BASE}/wasm/vision_wasm_internal.wasm`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,11 +45,6 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE);
     // cache: 'reload' — GitHub Pages 의 HTTP 캐시(10분)에 남은 예전 파일을 받지 않게
     await cache.addAll(APP_FILES.map((u) => new Request(u, { cache: 'reload' })));
-    // CDN 은 실패해도 설치를 막지 않는다
-    await Promise.allSettled(CDN_FILES.map(async (url) => {
-      const res = await fetch(url, { mode: 'cors' });
-      if (res.ok) await cache.put(url, res);
-    }));
     await self.skipWaiting();
   })());
 });
@@ -60,7 +52,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('dino-coloring-') && k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith('dino-coloring-') && k !== CACHE && k !== MP_CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -109,7 +101,7 @@ async function cacheFirst(req) {
   if (hit) return hit;
   const res = await fetch(req);
   if (res.ok) {
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(MP_CACHE);
     cache.put(req, res.clone());
   }
   return res;
