@@ -13,7 +13,7 @@ import { installGuards } from './guard.js';
 import { HandTracker } from './hand.js';
 import { StarGame } from './stars.js';
 import { BubbleGame } from './bubbles.js';
-import { detectDevice, deviceText } from './device.js';
+import { detectDevice, refineDevice, deviceText } from './device.js';
 import { MP_BASE, MP_WASM, HAND_MODEL_URL } from './config.js';
 
 export const COLORS = [
@@ -29,9 +29,15 @@ export const COLORS = [
 
 const settings = loadSettings();
 // 가벼운 모드(터치로 색칠만): 저사양 기기면 자동으로 켠다. 켜지면 미디어파이프·카메라·마이크를 아예 쓰지 않는다.
-const device = await detectDevice();
+const device = detectDevice();
 const LITE = settings.liteMode === 'on' || (settings.liteMode === 'auto' && device.autoLite);
 document.body.classList.toggle('lite', LITE);
+// 모델명을 처음 알게 되어 가벼운 모드 판단이 바뀌면 한 번만 다시 연다(첫 실행 때만)
+refineDevice(device).then((changed) => {
+  if (!changed || settings.liteMode !== 'auto') return;
+  try { if (sessionStorage.getItem('dino-reloaded')) return; sessionStorage.setItem('dino-reloaded', '1'); } catch { return; }
+  location.reload();
+});
 const state = { screen: 'home', set: 'dino', pos: { dino: 0, hangul: 0 }, color: 0, tool: settings.defaultTool, eraser: false, dino: 0, busy: false, dirty: false, completed: false };
 
 const $ = (id) => document.getElementById(id);
@@ -445,3 +451,6 @@ if (!LITE && 'serviceWorker' in navigator) {
     }
   }, 8000);
 }
+
+// 앱이 끝까지 열렸다는 표시 (index.html 의 안전장치가 본다)
+window.__appBooted = true;

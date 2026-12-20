@@ -6,7 +6,11 @@
 // 자동으로 가벼운 모드를 켜는 모델 (저사양 키즈 태블릿)
 const LITE_MODELS = [/IT-701A/i];
 
-export async function detectDevice() {
+const MODEL_KEY = 'dino-coloring.model';
+
+// 바로(기다리지 않고) 판단한다. 모델명은 지난번에 알아 둔 값을 쓴다(첫 실행은 UA 문자열에서).
+// top-level await 를 쓰지 않아야 오래된 크롬에서도 앱이 열린다.
+export function detectDevice() {
   const ua = navigator.userAgent || '';
   const info = {
     model: '',
@@ -17,26 +21,37 @@ export async function detectDevice() {
     chrome: (ua.match(/Chrome\/(\d+)/) || [])[1] || '',
     android: (ua.match(/Android ([\d.]+)/) || [])[1] || '',
   };
-  // 요즘 크롬은 UA 문자열에서 모델명을 "K" 로 가린다 → userAgentData 로 물어본다 (0.5초 안에 답이 없으면 넘어간다)
-  try {
-    if (navigator.userAgentData?.getHighEntropyValues) {
-      const h = await Promise.race([
-        navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']),
-        new Promise((r) => setTimeout(() => r({}), 500)),
-      ]);
-      info.model = h.model || '';
-    }
-  } catch { /* 없음 */ }
+  try { info.model = localStorage.getItem(MODEL_KEY) || ''; } catch { /* 없음 */ }
   if (!info.model) {
     const m = ua.match(/Android [^;)]*; ([^;)]+?)(?: Build|\))/);
     if (m && m[1] !== 'K') info.model = m[1].trim();
   }
+  judge(info);
+  return info;
+}
+
+function judge(info) {
   const reasons = [];
   if (LITE_MODELS.some((re) => re.test(info.model))) reasons.push(`저사양 태블릿(${info.model})`);
   if (info.memory && info.memory <= 2) reasons.push(`메모리 ${info.memory}GB 이하`);
   info.autoLite = reasons.length > 0;
   info.reason = reasons.join(', ');
-  return info;
+}
+
+// 요즘 크롬은 UA 문자열에서 모델명을 "K" 로 가린다 → userAgentData 로 물어보고 기억해 둔다.
+// 판단이 바뀌면 true (main.js 가 한 번 다시 연다)
+export async function refineDevice(info) {
+  try {
+    if (!navigator.userAgentData || !navigator.userAgentData.getHighEntropyValues) return false;
+    const h = await navigator.userAgentData.getHighEntropyValues(['model']);
+    const model = (h && h.model) || '';
+    if (!model || model === info.model) return false;
+    try { localStorage.setItem(MODEL_KEY, model); } catch { /* 없음 */ }
+    const before = info.autoLite;
+    info.model = model;
+    judge(info);
+    return info.autoLite !== before;
+  } catch { return false; }
 }
 
 export function deviceText(info, lite) {
