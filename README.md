@@ -7,38 +7,91 @@
 - 카메라 영상은 브라우저 안에서만 처리하고, 기기 밖으로 보내지 않습니다.
 - 외부에서 받는 것은 MediaPipe 실행 파일(jsDelivr, 버전 고정 `@mediapipe/tasks-vision@1.3.0`)뿐이고, 이것도 한 번 받으면 캐시됩니다. 손 인식 모델(`assets/models/hand_landmarker.task`)은 저장소에 들어 있습니다.
 
-## 폴더 구조
+## Project Structure / Code Map
+
+빌드 과정이 없는 순수 HTML/CSS/JS(ES 모듈) 앱입니다. 저장소 루트가 그대로 GitHub Pages 에 올라갑니다.
+
+### 1) 디렉터리와 주요 파일
 
 ```
-index.html              앱 화면
-manifest.json           PWA (fullscreen, landscape)
-sw.js                   service worker (오프라인 캐시)
-css/style.css
-js/main.js              화면 연결, 도구, 칠하기 공통 경로
-js/stars.js             별을 잡아라 놀이
-js/clap.js              박수 알아듣기(마이크 / 카메라 두 손)
-js/bubbles.js           비눗방울을 잡아라 놀이
-js/hangul.js            한글 자음 14 + 모음 10 글자 (획별 부위 + 획 중심선, 표준 획순)
-js/guide.js             한글 획순 쓰기 안내 (쓰는 모습, 시작점 번호, 화살표)
+index.html              화면 뼈대 + 부팅 안전장치(6초 안에 못 열리면 이유를 보여 줌)
+manifest.json           PWA 설정 (fullscreen, landscape)
+sw.js                   service worker: 앱 파일 캐시, 손 인식 파일은 처음 쓸 때 캐시
+css/style.css           전체 스타일 (아기용 큰 버튼, 작은 화면·가벼운 모드 대응)
+
+js/version.js           앱 버전·날짜 (화면 표시 + SW 캐시 이름) — 일반 스크립트
+js/main.js              진입점: 모든 모듈을 묶고 화면·도구·칠하기·완성 판정을 연결
+js/board.js             그림판: 배경/색칠/외곽선 레이어, 붓, 톡 채우기, 배경 칠하기, 칠한 정도, 획순 상태
+js/guide.js             한글 획순 안내 캔버스 (쓰는 모습, 번호, 움직이는 화살표)
+js/dinos.js             공룡 10 + 동물 7 그림 데이터 (art/*.svg 에서 변환, 손으로 고치지 않음)
+js/hangul.js            한글 자음 14 + 모음 10 (획별 부위 + 쓰는 방향 중심선)
+js/input.js             Pointer Events: 펜/손가락 구분, 팜 리젝션, 멀티터치
+js/settings.js          부모 설정 패널(톱니 3초) + 기본값(DEFAULTS) + localStorage 저장
 js/device.js            기기 정보, 가벼운 모드 자동 판단
-js/dinos.js             공룡 10종 + 동물 7종 (부위별 닫힌 영역, art/*.svg 에서 옮김)
-art/                    그림 원본 SVG + 미리보기 PNG (안티그래비티로 그림)
-tools/svg2js.mjs        art/*.svg → dinos.js 그림 객체 변환
-js/board.js             배경 → 색칠 → 외곽선 레이어, 브러시, 톡 채우기, PNG 내보내기
-js/input.js             Pointer Events (펜/손가락 구분, 압력, 팜 리젝션, 멀티터치)
-js/audio.js             Web Audio 효과음 합성 + Web Speech 음성(ko-KR)
-js/effects.js           반짝이, 무지개 지우개, 축하 폭죽
-js/settings.js          부모 설정(톱니 3초 길게 누르기), localStorage 저장
-js/guard.js             전체화면, Wake Lock, 줌·메뉴·새로고침·뒤로가기 막기
-js/hand.js              MediaPipe HandLandmarker (카메라, 30fps 제한, GPU→CPU 전환, 디버그)
-js/gesture.js           검지/펜 쥐기 판정, 히스테리시스, 화면 매핑 (임계값 GESTURE_CONFIG)
-js/oneEuro.js           One Euro Filter (떨림 보정)
-js/config.js            MediaPipe 버전과 모델 경로
-js/version.js           앱 버전(화면 표시 + 캐시 이름)
+js/effects.js           반짝이·무지개 지우개·축하 폭죽 캔버스
+js/audio.js             Web Audio 효과음 + Web Speech 음성(ko-KR)
+js/guard.js             전체화면, Wake Lock, 줌·메뉴·뒤로가기 막기
+js/hand.js              MediaPipe HandLandmarker (카메라 손 인식, GPU→CPU 전환)
+js/gesture.js           손 자세 판정(손바닥/펜 쥐기/검지), 히스테리시스, 화면 매핑 — DOM 없음
+js/oneEuro.js           One Euro Filter (손 떨림 보정)
+js/clap.js              박수·쥐기 인식 (마이크 / 카메라)
+js/stars.js             별을 잡아라 놀이 (기본 숨김)
+js/bubbles.js           비눗방울을 잡아라 놀이
+js/config.js            MediaPipe 버전·CDN·모델 경로
+
+art/                    그림 원본 SVG + 미리보기 PNG
+tools/svg2js.mjs        art/*.svg → dinos.js 그림 객체 변환 (parseSvg / toJs)
 assets/models/          hand_landmarker.task (float16, 약 7.8MB)
 assets/icons/           앱 아이콘
+tests/unit/             node --test 단위 테스트 (순수 모듈, 데이터 일치 검사)
+tests/e2e/              Playwright 브라우저 테스트 (색칠 100%, 배경, 획순, 가벼운 모드)
 TESTING.md              태블릿 실기 테스트 체크리스트
+CLAUDE.md               코드 작성·주석·테스트·PR 규칙
 ```
+
+### 2) 진입점과 데이터 흐름
+
+- **진입점**: `index.html` → `js/version.js`(일반 스크립트, `self.APP_VERSION`) → `<script type="module" src="js/main.js">`.
+  main.js 마지막 줄에서 `window.__appBooted = true` 를 세우고, index.html 의 안전장치가 이 값을 기다립니다.
+- **부팅**: `loadSettings()` → `detectDevice()`(가벼운 모드 여부, 동기) → `Board`·`StrokeGuide`·`Effects`·`PointerInput` 생성 → 첫 화면(`#home`).
+  뒤이어 `refineDevice()` 가 모델명을 알아내 판단이 바뀌면 한 번만 다시 엽니다.
+- **칠하기**: 입력(`PointerInput` 펜/손가락, 또는 `HandTracker` → `gesture.js` → `OneEuroFilter`)
+  → main.js `paint.start / move / end` → `Board.beginStroke / extendStroke / endStroke`(붓) 또는 `Board.fillAt()`(톡 채우기, 배경이면 `BG`)
+  → 색칠 레이어(그림 좌표 1000×750 의 2배, 가벼운 모드 1배).
+- **완성 판정**: 칠할 때 dirty 표시 → 0.7초마다 `Board.coverage()`(그림 안쪽만, 배경 제외) → 진행 막대 → 기준 이상이면 축하 + 다음 그림.
+  한글 획순 모드에서는 `Board.order` 가 지금 획만 칠하게 막고, `checkOrder()` 가 다음 획으로 넘기며 `StrokeGuide` 를 갱신합니다.
+- **그림 데이터**: `art/*.svg` → `tools/svg2js.mjs` → `js/dinos.js` → `compileDino()`(Path2D) → `Board`.
+- **설정**: `ParentPanel` 에서 바뀐 값 → `saveSettings()` → main.js `onSettingChange(key)` 가 각 모듈에 반영.
+- **오프라인**: `sw.js` 가 앱 파일은 네트워크 먼저/실패 시 캐시, MediaPipe·모델은 캐시 먼저(처음 쓸 때 저장).
+
+### 3) 설정과 환경값 위치
+
+환경변수(.env)는 없습니다. 바꿀 값은 모두 아래 파일 안의 상수입니다.
+
+| 무엇 | 위치 |
+|---|---|
+| 앱 버전·날짜 (캐시 이름도 따라감) | `js/version.js` 의 `APP_VERSION`, `APP_DATE` |
+| MediaPipe 버전·CDN·모델 경로 | `js/config.js` (`MP_VERSION` 을 바꾸면 `sw.js` 의 `MP_BASE`·`MP_CACHE` 도 함께) |
+| 앱 캐시 / 손 인식 캐시 이름 | `sw.js` 의 `CACHE`, `MP_CACHE`, 미리 받는 파일 목록 `APP_FILES` |
+| 부모 설정 기본값 | `js/settings.js` 의 `DEFAULTS` |
+| 가벼운 모드 자동 대상 모델 | `js/device.js` 의 `LITE_MODELS` (메모리 2GB 이하도 자동) |
+| 손 자세 임계값 | `js/gesture.js` 의 `GESTURE_CONFIG` |
+| 박수·쥐기 임계값 | `js/clap.js` 의 `CLAP_CONFIG` |
+| 브라우저 저장소 키 | localStorage `dino-coloring.settings.v1`(설정), `dino-coloring.model`(기기 모델) / sessionStorage `dino-reloaded`(한 번만 다시 열기) |
+
+## 테스트
+
+```bash
+npm install          # playwright (E2E 용) 한 번만
+npm test             # 단위 테스트 (node --test, 1초 이내)
+npm run test:e2e     # 브라우저 테스트 (약 3분 30초, 크롬 필요: npx playwright install chromium)
+npm run test:all
+```
+
+- 단위: 손 자세 판정, One Euro 필터, 한글 획 수·방향, 획 중심선 자르기, 가벼운 모드 판단, 설정 불러오기,
+  SVG 변환과 `dinos.js`↔`art/` 일치, service worker 캐시 목록.
+- E2E: 17개 그림을 톡 채우기로 100% 까지, 배경 칠하기가 %에 안 들어가는지, 24글자 획순(차례가 아닌 획은 안 칠해짐), 가벼운 모드.
+- 그림(`art/*.svg`)을 바꾼 뒤 `dinos.js` 변환을 빼먹으면 `tests/unit/art.test.mjs` 가 실패합니다.
 
 ## 첫 화면
 
