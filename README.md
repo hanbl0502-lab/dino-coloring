@@ -38,7 +38,51 @@ js/version.js           앱 버전(화면 표시 + 캐시 이름)
 assets/models/          hand_landmarker.task (float16, 약 7.8MB)
 assets/icons/           앱 아이콘
 TESTING.md              태블릿 실기 테스트 체크리스트
+.github/pull_request_template.md  PR 작성·코드 리뷰용 추천 읽기 순서 템플릿
 ```
+
+## 추천 읽기 순서 (Reading Order)
+
+코드를 처음 보거나 리뷰할 때 헤매지 않도록 아래 4단계 순서로 읽는 것을 권장합니다. (PR 작성 시에도 `.github/pull_request_template.md`를 따라 변경한 파일 기준으로 같은 4단계와 진입 함수 힌트를 본문에 적어 주세요.)
+
+### 1단계: 인터페이스 / 데이터 모델 / 스키마
+무슨 데이터와 설정을 주고받는지 먼저 파악합니다.
+1. `js/config.js` — `MP_VERSION`, `HAND_MODEL_URL` 상수에서 MediaPipe 버전과 모델 경로를 먼저 보세요.
+2. `js/version.js` — `APP_VERSION`, `APP_DATE` 상수로 앱 버전과 캐시 기준을 확인하세요.
+3. `js/settings.js` — `DEFAULTS`와 `loadSettings()`/`saveSettings()`에서 저장되는 설정 스키마를 먼저 보세요.
+4. `js/dinos.js` — `VIEW_W`, `VIEW_H`, `DINOS`, `compileDino()`에서 공룡·동물 부위 경로 데이터 구조를 먼저 보세요.
+5. `js/hangul.js` — `HANGUL` 배열에서 자음·모음 획 데이터와 표준 획순 구조를 먼저 보세요.
+6. `js/gesture.js` — `GESTURE_CONFIG`에서 제스처 판정 임계값과 설정 인터페이스를 먼저 보세요.
+7. `js/clap.js` — `CLAP_CONFIG`에서 박수(마이크·카메라) 판정 기준값을 먼저 보세요.
+
+### 2단계: 핵심 비즈니스 로직
+실제 계산·판단·렌더링·처리를 수행하는 핵심 모듈입니다.
+1. `js/board.js` — `Board` 클래스의 `beginStroke()`, `fillAt()`, `coverage()`, `checkOrder()`를 먼저 보세요.
+2. `js/gesture.js` — `evalGrip()`, `evalPalm()`, `evalIndex()`, `Hysteresis` 클래스에서 손 자세 판정과 히스테리시스 계산을 먼저 보세요.
+3. `js/oneEuro.js` — `OneEuroFilter` 클래스에서 손 좌표 떨림 보정 필터 계산을 먼저 보세요.
+4. `js/clap.js` — `MicClap`과 `CamClap` 클래스의 `loop()`에서 소리·동작 박수 판정 로직을 먼저 보세요.
+5. `js/guide.js` — `StrokeGuide` 클래스의 `update()`, `playDemo()`에서 한글 획순 안내 렌더링 로직을 먼저 보세요.
+6. `js/device.js` — `detectDevice()`, `refineDevice()`에서 가벼운 모드 자동 판단 로직을 먼저 보세요.
+7. `js/audio.js` — `Sound` 클래스의 `say()`, `erase()`에서 Web Audio 효과음·TTS 재생 로직을 먼저 보세요.
+8. `js/effects.js` — `Effects` 클래스의 `sparkle()`, `celebrate()`에서 반짝이·폭죽 효과를 먼저 보세요.
+9. `tools/svg2js.mjs` — `art/*.svg`를 `js/dinos.js` 객체로 변환·검증하는 스크립트 전체 흐름을 보세요.
+
+### 3단계: 진입점 / 핸들러 / 컨트롤러
+외부 입력(터치·펜·카메라·설정)을 받아 위 핵심 로직을 호출하는 연결부입니다.
+1. `index.html` — 앱 화면 DOM 구조와 `js/main.js` 모듈 진입점을 먼저 보세요.
+2. `js/main.js` — `showScreen()`, `paint`, `onSettingChange()`, `checkOrder()`에서 화면 전환과 칠하기 공통 경로 연결부를 먼저 보세요.
+3. `js/input.js` — `PointerInput` 클래스에서 펜/손가락 구분·팜 리젝션 이벤트 핸들러를 먼저 보세요.
+4. `js/hand.js` — `HandTracker` 클래스의 `loop()`에서 카메라 프레임을 받아 `gesture.js`·`paint`를 호출하는 흐름을 먼저 보세요.
+5. `js/settings.js` — `ParentPanel` 클래스의 `open()`, `close()`에서 부모 설정 UI와 콜백 연결을 먼저 보세요.
+6. `js/guard.js` — `installGuards()`에서 전체화면·Wake Lock·뒤로가기·줌 차단 이벤트 핸들러를 먼저 보세요.
+7. `js/bubbles.js` — `BubbleGame` 클래스에서 비눗방울 터치·카메라 입력 처리를 먼저 보세요.
+8. `js/stars.js` — `StarGame` 클래스에서 별 잡기 박수·손 쥐기·터치 이벤트 처리를 먼저 보세요.
+9. `sw.js` — 서비스 워커의 오프라인 캐시 전략과 설치/요청 가로채기 핸들러를 먼저 보세요.
+
+### 4단계: 테스트 코드 / 검증
+어떤 입력에 어떤 동작·출력이 나와야 하는지 검증합니다.
+1. `TESTING.md` — 이 저장소에는 자동화 단위 테스트 대신 태블릿 실기 검증 체크리스트가 있으며, `0. 준비`~`13. 가벼운 모드` 항목별 기대 동작을 먼저 보세요.
+2. `tools/svg2js.mjs` — SVG 변환 시 금지 요소·닫히지 않은 경로를 차단하는 검증 로직을 먼저 보세요.
 
 ## 첫 화면
 
