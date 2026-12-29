@@ -1,0 +1,13 @@
+{
+  "name": "dino-coloring",
+  "private": true,
+  "description": "아기용 공룡 색칠 놀이 PWA (빌드 없음). package.json 은 테스트 실행용이다.",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
