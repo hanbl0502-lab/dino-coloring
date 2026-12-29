@@ -7,11 +7,9 @@
 export function installGuards({ isSettingsOpen, closeSettings, onInteract, onBack }) {
   const inPanel = (t) => t instanceof Element && !!t.closest('#settings .panel');
 
-  // 길게 누르기 메뉴, 선택, 드래그
   for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
     document.addEventListener(type, (e) => { if (!inPanel(e.target)) e.preventDefault(); }, { capture: true });
   }
-  // iOS/일부 브라우저의 제스처 줌
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
     document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
   }
@@ -20,10 +18,8 @@ export function installGuards({ isSettingsOpen, closeSettings, onInteract, onBac
   document.addEventListener('touchmove', (e) => { if (!inPanel(e.target)) e.preventDefault(); }, { passive: false });
   // 두 손가락 이상 동시 터치로 생기는 브라우저 줌 막기 (포인터 이벤트는 그대로 온다)
   document.addEventListener('touchstart', (e) => { if (e.touches.length > 1 && !inPanel(e.target)) e.preventDefault(); }, { passive: false });
-  // Ctrl+휠 줌 (키보드/마우스 연결 시)
   window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
-  // ── 전체화면 + 화면 켜짐 유지 ──
   let lastFsTry = 0;
   const wantFullscreen = () => {
     const d = document;
@@ -54,7 +50,6 @@ export function installGuards({ isSettingsOpen, closeSettings, onInteract, onBac
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wantWakeLock(); });
   document.addEventListener('fullscreenchange', wantWakeLock);
 
-  // ── 뒤로가기 막기 ──
   let armed = false;
   let lastBack = 0;
   const arm = () => {

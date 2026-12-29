@@ -1,6 +1,6 @@
 /* 공룡 색칠 놀이 — 아기 기준 UX: 큰 버튼, 넉넉한 간격, 글자 없음 */
 :root {
-  --btn: clamp(80px, 11vmin, 104px);   /* 최소 80px */
+  --btn: clamp(80px, 11vmin, 104px);
   --gap: clamp(14px, 2.4vmin, 26px);
   --ink: #2b2540;
   --cur: #ff3b30;                        /* 현재 색 (main.js 가 바꾼다) */
@@ -51,7 +51,6 @@ button {
   padding: var(--gap) calc(var(--gap) + var(--safe-r)) var(--gap) calc(var(--gap) + var(--safe-l));
 }
 
-/* ── 팔레트 ── */
 #palette {
   grid-area: palette;
   display: grid;
@@ -77,7 +76,6 @@ button {
 }
 .color.boing { animation: boing 0.35s; }
 
-/* ── 그림판 ── */
 #board-area {
   grid-area: board;
   position: relative;
@@ -107,7 +105,6 @@ button {
 #stage.slide-out { animation: slide-out 0.35s ease-in forwards; }
 #stage.slide-in { animation: slide-in 0.45s cubic-bezier(.3, 1.4, .5, 1); }
 
-/* ── 칠한 정도 ── */
 #progress {
   position: absolute;
   left: 50%;
@@ -157,7 +154,6 @@ button {
 }
 #progress.done .pct { color: #e08a00; }
 
-/* ── 도구 ── */
 #tools {
   grid-area: tools;
   display: flex;
@@ -189,7 +185,6 @@ button {
 .tool:active, .color:active { transform: scale(0.92); }
 .tool.boing { animation: pop 0.35s; }
 
-/* ── 세로 화면 ── */
 @media (orientation: portrait) {
   #app {
     grid-template-columns: 1fr;
@@ -206,7 +201,6 @@ button {
   #tools { flex-direction: row; }
 }
 
-/* ── 화면 전체 오버레이 ── */
 #fx, #debug {
   position: fixed;
   inset: 0;
@@ -265,7 +259,7 @@ button {
   height: auto;
   border-radius: 14px;
   opacity: 0.45;
-  transform: scaleX(-1);   /* 거울처럼 */
+  transform: scaleX(-1);
   z-index: 15;
   pointer-events: none;
   border: 3px solid #fff;
@@ -275,7 +269,6 @@ button {
   #cam { width: 110px; }
 }
 
-/* ── 부모 설정 ── */
 #gear {
   position: fixed;
   left: calc(10px + var(--safe-l));
@@ -371,7 +364,6 @@ button {
   #stage.wiggle, #stage.slide-in, #stage.slide-out { animation-duration: 0.01s; }
 }
 
-/* ── 첫 화면 / 별을 잡아라 (색칠 화면 위에 덮는 화면) ── */
 .screen {
   position: fixed;
   inset: 0;

@@ -1,7 +1,6 @@
 import { DINOS } from './dinos.js';
 import { HANGUL } from './hangul.js';
 
-// 색칠 그림 묶음: 첫 화면에서 고른 놀이에 따라 바뀐다
 const SETS = { dino: DINOS, hangul: HANGUL };
 import { Board, BG } from './board.js';
 import { StrokeGuide } from './guide.js';
@@ -44,7 +43,6 @@ const $ = (id) => document.getElementById(id);
 const board = new Board($('stage'), { lite: LITE });
 const sound = new Sound();
 const fx = new Effects($('fx'), { lite: LITE });
-// 한글 획순 쓰기 안내
 const guide = new StrokeGuide($('layer-guide'), { lite: LITE });
 board.orderEnabled = settings.strokeOrder;
 board.onOrderChange = (o) => guide.update(board.dino, o);
@@ -53,7 +51,6 @@ sound.soundOn = settings.sound;
 sound.voiceOn = settings.voice;
 board.setDino(DINOS[0]);
 
-// ── 팔레트 ──
 const pal = $('palette');
 COLORS.forEach((c, i) => {
   const b = document.createElement('button');
@@ -79,7 +76,6 @@ function pickColor(i, announce) {
   }
 }
 
-// ── 도구 ──
 onPress($('tool-brush'), () => { state.tool = 'brush'; state.eraser = false; sound.click(); bounce($('tool-brush')); updateTools(); });
 onPress($('tool-fill'), () => { state.tool = 'fill'; state.eraser = false; sound.click(); bounce($('tool-fill')); updateTools(); });
 onPress($('tool-eraser'), () => { state.eraser = !state.eraser; sound.click(); bounce($('tool-eraser')); updateTools(); });
@@ -125,7 +121,6 @@ setInterval(() => {
   }
 }, 700);
 
-// 그림 아래 작은 막대 + %
 function showProgress(pct) {
   const el = $('progress');
   el.hidden = !settings.showProgress;
@@ -163,7 +158,7 @@ function nextDino(auto = false) {
   }, 340);
 }
 
-// ── 칠하기 (펜/손가락/손 인식이 모두 이 함수들을 쓴다) ──
+// 펜/손가락/손 인식이 모두 이 함수들로 칠한다(입력마다 규칙이 갈라지지 않게)
 // 붓 지름 배율: 펜은 압력에 따라, 손가락·카메라 손은 아기가 쉽게 채우도록 더 굵게
 const WIDTH_SCALE = { touch: 1.8, hand: 2.0, palm: 2.8, mouse: 1.0 };
 function widthFor(type, p) {
@@ -212,7 +207,6 @@ export const paint = {
   },
 };
 
-// 획순 쓰기: 지금 획을 거의 다 칠하면 남은 곳을 채우고 다음 획으로
 let orderTimer = 0;
 function checkOrderSoon() {
   if (!board.order || orderTimer) return;
@@ -234,7 +228,6 @@ new PointerInput($('board-area'), {
   cancel: (id) => paint.end(id),
 }, () => settings);
 
-// ── 부모 설정 ──
 const panel = new ParentPanel(settings, onSettingChange, {
   savePNG,
   clearAll: () => { board.clear(); board.resetOrder(); state.completed = false; state.dirty = true; },
@@ -245,7 +238,6 @@ const panel = new ParentPanel(settings, onSettingChange, {
   ].join('\n'),
 }, { lite: LITE });
 
-// ── 카메라 손 인식 ──
 const tracker = new HandTracker({
   video: $('cam'),
   cursor: $('hand-cursor'),
@@ -265,7 +257,6 @@ function syncCamera() {
   else tracker.disable();
   tracker.updateView();
 }
-
 
 function onSettingChange(key) {
   switch (key) {
@@ -308,7 +299,6 @@ async function savePNG() {
   }
 }
 
-// ── 보호 장치 ──
 installGuards({
   isSettingsOpen: () => panel.isOpen,
   closeSettings: () => panel.close(),
@@ -316,7 +306,6 @@ installGuards({
   onBack: () => { if (state.screen === 'home') return false; goHome(); return true; },
 });
 
-// ── 별을 잡아라 ──
 const stars = new StarGame({
   root: $('stars-screen'),
   canvas: $('stars-canvas'),
@@ -329,7 +318,6 @@ const stars = new StarGame({
   onStatus: (t) => { if (state.screen === 'stars') panel?.setStatus(t); },
 });
 
-// ── 비눗방울을 잡아라 ──
 const bubbles = new BubbleGame({
   root: $('bubbles-screen'),
   canvas: $('bubbles-canvas'),
@@ -342,7 +330,6 @@ const bubbles = new BubbleGame({
 $('go-stars').hidden = LITE || !settings.showStarGame;
 $('go-bubbles').hidden = LITE; // 비눗방울은 카메라 놀이라 가벼운 모드에서는 숨긴다
 
-// ── 화면 바꾸기: 첫 화면 ↔ 색칠놀이 / 별을 잡아라 ──
 function showScreen(name) {
   if (state.screen === name) return;
   if (LITE && (name === 'stars' || name === 'bubbles')) return; // 가벼운 모드: 카메라 놀이는 없다
@@ -363,7 +350,6 @@ function showScreen(name) {
     bubbles.enter();
   }
 }
-// 첫 화면 색칠놀이 아이콘: 1번 공룡을 색칠된 모양으로 그린다
 (function drawHomeDino() {
   const svg = $('home-dino');
   const fills = { belly: '#fff1a8', spikes: '#ffb13b', arm: '#8fe08f', head: '#8fe08f', body: '#8fe08f', tail: '#7cd67c', legBack: '#6cc46c', legFront: '#7cd67c' };
@@ -386,7 +372,6 @@ function showScreen(name) {
   }
 })();
 
-// 지금 그림 이름 읽어 주기 (한글은 "기역! 기린!")
 function sayPicture() {
   const pic = SETS[state.set][state.dino];
   sound.say(pic.say || `${pic.name}!`);
@@ -411,14 +396,12 @@ onPress($('go-stars'), () => { bounce($('go-stars')); sound.boing(); setTimeout(
 onPress($('go-bubbles'), () => { bounce($('go-bubbles')); sound.boing(); setTimeout(() => showScreen('bubbles'), 250); });
 onPress($('home-btn'), goHome);
 
-// ── 오프라인(PWA) ──
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { /* 오프라인 기능만 빠진다 */ });
   });
 }
 
-// ── 유틸 ──
 function onPress(el, fn) {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -439,7 +422,6 @@ window.addEventListener('resize', () => board.invalidateRect());
 pickColor(0, false);
 updateTools();
 showProgress(0);
-// 버전 표시 (js/version.js)
 $('version-tag').textContent = self.APP_VERSION || '';
 $('app-version').textContent = self.APP_VERSION ? `${self.APP_VERSION} · ${self.APP_DATE}` : '';
 // 카메라·마이크는 첫 화면에서 놀이를 고른 뒤(사용자 입력 후)에 켠다

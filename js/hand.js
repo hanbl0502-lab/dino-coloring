@@ -128,7 +128,6 @@ export class HandTracker {
     if (!this.status.startsWith('카메라')) this.setStatus('');
   }
 
-  // 미리보기·디버그 표시 갱신
   updateView() {
     const s = this.o.getSettings();
     this.o.video.hidden = !this.running;

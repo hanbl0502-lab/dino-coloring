@@ -217,7 +217,6 @@ export class CamClap {
     // 손 마디 21개 전부의 화면 위치 (비눗방울: 손 어디든 닿으면 터진다)
     if (this.o.onPoints) this.o.onPoints(hands.map((lm) => lm.map((q) => mapToScreen(q.x, q.y, s.camMargin, W, H))));
 
-    // 손마다 편 손 / 쥔 손 판정 (잡기)
     const g = CLAP_CONFIG.grab;
     const twoClose = info.length >= 2 && Math.hypot((info[0].cx - info[1].cx) * aspect, info[0].cy - info[1].cy) / ((info[0].size + info[1].size) / 2) < g.clapRatio;
     info.forEach((h, i) => {

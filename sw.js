@@ -62,7 +62,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 페이지 이동: 네트워크 먼저, 안 되면 캐시된 index.html
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -91,7 +90,6 @@ self.addEventListener('fetch', (event) => {
       event.respondWith(cacheFirst(req));
       return;
     }
-    // 나머지 앱 파일: 네트워크 먼저(새 버전 바로 반영), 오프라인이면 캐시
     event.respondWith(networkFirst(req));
   }
 });

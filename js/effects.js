@@ -34,7 +34,6 @@ export class Effects {
     }
   }
 
-  // 붓 끝 반짝이 (살짝만)
   sparkle(x, y, color) {
     const now = performance.now();
     if (now - this.lastSpark < 45) return;
@@ -52,7 +51,6 @@ export class Effects {
     }
   }
 
-  // 무지개 지우개 꼬리
   rainbow(x, y, size = 30) {
     const now = performance.now();
     if (now - this.lastSpark < 25) return;
@@ -66,7 +64,6 @@ export class Effects {
     });
   }
 
-  // 톡 채우기: 작은 별 퐁
   puff(x, y, color) {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2, sp = 120 + Math.random() * 80;
@@ -77,7 +74,6 @@ export class Effects {
     }
   }
 
-  // 축하! 폭죽과 별
   celebrate(rect) {
     const W = window.innerWidth, H = window.innerHeight;
     const burst = (cx, cy, delay) => setTimeout(() => {
@@ -95,7 +91,6 @@ export class Effects {
     for (let k = 0; k < 6; k++) {
       burst(r.left + r.width * (0.15 + Math.random() * 0.7), r.top + r.height * (0.15 + Math.random() * 0.5), k * 260);
     }
-    // 위에서 떨어지는 큰 별
     for (let i = 0; i < 16; i++) {
       setTimeout(() => this.add({
         kind: 'star', x: Math.random() * W, y: -30, vx: (Math.random() - 0.5) * 60, vy: 80 + Math.random() * 120, g: 140,
