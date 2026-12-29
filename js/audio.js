@@ -54,20 +54,17 @@ export class Sound {
     this.outUntil = Math.max(this.outUntil || 0, performance.now() + (at + dur) * 1000 + 180);
   }
 
-  // 지금 앱이 소리(효과음/음성)를 내고 있나
   isOutputting() {
     if (performance.now() < (this.outUntil || 0)) return true;
     try { return 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch { return false; }
   }
 
-  // 별이 나타날 때 "띠링"
   twinkle() {
     if (!this.ok()) return;
     this.tone({ type: 'sine', f0: 1568, dur: 0.12, gain: 0.06 });
     this.tone({ type: 'sine', f0: 2093, dur: 0.18, gain: 0.05, at: 0.08 });
   }
 
-  // 비눗방울 "퐁" (큰 방울은 낮게, 작은 방울은 높게)
   bubblePop(size = 1) {
     if (!this.ok()) return;
     const f = (700 + Math.random() * 300) / Math.max(0.6, size);
@@ -75,7 +72,6 @@ export class Sound {
     this.tone({ type: 'triangle', f0: f * 3, f1: f * 1.5, dur: 0.05, gain: 0.06, at: 0.02 });
   }
 
-  // 별을 잡았을 때 "띠리링" (모을수록 조금씩 높아진다)
   catchStar(n = 1) {
     if (!this.ok()) return;
     const up = Math.pow(2, Math.min(n - 1, 9) / 24);
@@ -83,7 +79,6 @@ export class Sound {
     this.tone({ type: 'sine', f0: 2349.3 * up, dur: 0.3, gain: 0.06, at: 0.24 });
   }
 
-  // 색 고를 때 "뽁"
   pop() {
     if (!this.ok()) return;
     this.tone({ f0: 900, f1: 180, dur: 0.09, gain: 0.35 });
@@ -100,14 +95,12 @@ export class Sound {
     this.tone({ type: 'sine', f0: f, f1: f * 1.02, dur: 0.09, gain: 0.045 });
   }
 
-  // 톡 채우기 "슝"
   fill() {
     if (!this.ok()) return;
     this.tone({ type: 'sine', f0: 300, f1: 1200, dur: 0.22, gain: 0.18 });
     this.tone({ type: 'triangle', f0: 1200, f1: 1600, dur: 0.1, gain: 0.06, at: 0.15 });
   }
 
-  // 무지개 지우개 "또로롱"
   erase() {
     if (!this.ok()) return;
     const now = performance.now();
@@ -118,20 +111,17 @@ export class Sound {
     this.tone({ type: 'triangle', f0: base * 1.25, dur: 0.07, gain: 0.05, at: 0.05 });
   }
 
-  // 도구 바꿀 때 "딸깍"
   click() {
     if (!this.ok()) return;
     this.tone({ type: 'square', f0: 700, f1: 500, dur: 0.05, gain: 0.05 });
   }
 
-  // 다음 공룡 "뾰옹"
   boing() {
     if (!this.ok()) return;
     this.tone({ type: 'sine', f0: 180, f1: 620, dur: 0.18, gain: 0.25 });
     this.tone({ type: 'sine', f0: 620, f1: 300, dur: 0.2, gain: 0.18, at: 0.17 });
   }
 
-  // 다 했어요! 팡파르
   fanfare() {
     if (!this.ok()) return;
     const notes = [523.25, 659.25, 783.99, 1046.5];

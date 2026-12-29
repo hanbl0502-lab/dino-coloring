@@ -28,7 +28,6 @@ export class Board {
     this.pctx = this.paint.getContext('2d');
     this.pctx.setTransform(this.ps, 0, 0, this.ps, 0, 0);
 
-    // 톡 채우기용 임시 캔버스 (필요할 때 만든다)
     this.mask = null;
     this.tmp = null;
     this.fillAnim = null;
@@ -43,8 +42,8 @@ export class Board {
     // 획순 쓰기(한글): ordered 그림이면 지금 써야 할 획(cur)만 칠해진다. null 이면 꺼짐.
     this.order = null;            // { cur, total }
     this.orderEnabled = true;
-    this.onOrderChange = null;    // (order) => void
-    this.onFillDone = null;       // 톡 채우기 애니메이션이 끝났을 때
+    this.onOrderChange = null;
+    this.onFillDone = null;
 
     new ResizeObserver(() => this.layout()).observe(this.area);
     window.addEventListener('orientationchange', () => setTimeout(() => this.layout(), 250));
@@ -60,7 +59,6 @@ export class Board {
     this.renderStatic();
   }
 
-  // ── 획순 쓰기 ──
   resetOrder() {
     this.partCov = {};
     this.order = this.dino?.ordered && this.orderEnabled ? { cur: 0, total: this.dino.parts.length } : null;
@@ -146,7 +144,6 @@ export class Board {
     this.covCtx = this.covCanvas.getContext('2d', { willReadFrequently: true });
   }
 
-  // ── 크기 ──
   layout() {
     const w = this.area.clientWidth, h = this.area.clientHeight;
     if (!w || !h) return;
@@ -175,13 +172,11 @@ export class Board {
     drawOutlines(l, this.dino);
   }
 
-  // 화면 좌표 → 공룡 좌표
   toView(clientX, clientY) {
     if (!this.rect) this.rect = this.stage.getBoundingClientRect();
     const r = this.rect;
     return { x: ((clientX - r.left) / r.width) * VIEW_W, y: ((clientY - r.top) / r.height) * VIEW_H };
   }
-  // 공룡 좌표 → 화면 좌표
   toClient(x, y) {
     if (!this.rect) this.rect = this.stage.getBoundingClientRect();
     const r = this.rect;
@@ -189,7 +184,6 @@ export class Board {
   }
   invalidateRect() { this.rect = null; }
 
-  // ── 브러시 ──
   // pt: {x, y, w} (공룡 좌표, w = 붓 지름)
   beginStroke(id, pt, opt) {
     // 그림 안에서 시작하면 그림 안쪽만, 밖(배경)에서 시작하면 배경만 칠한다
@@ -302,7 +296,6 @@ export class Board {
     c.restore();
   }
 
-  // ── 톡 채우기 ──
   hitPart(pt) {
     if (!this.dino) return -1;
     const parts = this.dino.parts;
@@ -376,7 +369,6 @@ export class Board {
     const whole = this.order && idx === this.order.cur;
     if (!whole) for (let i = idx + 1; i < this.dino.parts.length; i++) m.fill(this.dino.parts[i].path);
     if (keepOther) {
-      // 이미 칠한 곳은 빼고 빈 곳만
       m.setTransform(1, 0, 0, 1, 0, 0);
       m.drawImage(this.paint, 0, 0);
     }
@@ -487,7 +479,6 @@ export class Board {
     return inside ? painted / inside : 0;
   }
 
-  // ── 기타 ──
   clear() {
     const c = this.pctx;
     c.save();
@@ -496,7 +487,6 @@ export class Board {
     c.restore();
   }
 
-  // 배경+색칠+외곽선을 합친 PNG Blob
   async exportPNG() {
     this.finishFill();
     const c = document.createElement('canvas');
@@ -542,17 +532,14 @@ function sampleQuad(a, b, c, out) {
 function drawBackground(ctx, dino) {
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  // 땅
   ctx.fillStyle = '#e9f6dc';
   ctx.beginPath();
   ctx.ellipse(VIEW_W / 2, VIEW_H + 260, VIEW_W * 0.8, 330, 0, 0, Math.PI * 2);
   ctx.fill();
-  // 그림자
   ctx.fillStyle = 'rgba(80, 110, 60, 0.12)';
   ctx.beginPath();
   ctx.ellipse(470, 700, 340, 26, 0, 0, Math.PI * 2);
   ctx.fill();
-  // 작은 점 무늬
   ctx.fillStyle = 'rgba(160, 200, 230, 0.35)';
   for (let y = 40; y < 420; y += 70) {
     for (let x = 40 + ((y / 70) % 2) * 35; x < VIEW_W; x += 70) {

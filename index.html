@@ -14,10 +14,8 @@
 </head>
 <body>
   <div id="app">
-    <!-- 색 팔레트 (main.js 가 채운다) -->
     <nav id="palette" aria-label="색"></nav>
 
-    <!-- 그림판 -->
     <main id="board-area">
       <div id="stage">
         <canvas id="layer-bg"></canvas>
@@ -25,14 +23,12 @@
         <canvas id="layer-line"></canvas>
         <canvas id="layer-guide"></canvas>
       </div>
-      <!-- 칠한 정도 (작게) -->
       <div id="progress" aria-hidden="true">
         <div class="bar"><div class="fill"></div><div class="goal"></div></div>
         <span class="pct">0%</span>
       </div>
     </main>
 
-    <!-- 도구 -->
     <nav id="tools" aria-label="도구">
       <button class="tool" id="tool-brush" aria-label="붓">
         <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -77,7 +73,6 @@
     </nav>
   </div>
 
-  <!-- 첫 화면: 놀이 고르기 -->
   <div id="home" class="screen">
     <div class="home-cards">
       <button class="home-card" id="go-color" aria-label="색칠놀이">
@@ -119,7 +114,6 @@
     </div>
   </div>
 
-  <!-- 비눗방울을 잡아라 -->
   <div id="bubbles-screen" class="screen" hidden>
     <canvas id="bubbles-canvas"></canvas>
   </div>
@@ -132,7 +126,6 @@
     <div class="star-hand" hidden></div>
   </div>
 
-  <!-- 처음 화면으로 -->
   <button id="home-btn" aria-label="처음 화면으로" hidden>
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <path d="M8 32 L32 10 L56 32" fill="none" stroke="#2b2540" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -141,17 +134,13 @@
     </svg>
   </button>
 
-  <!-- 화면 전체 효과(반짝이, 폭죽) -->
   <canvas id="fx"></canvas>
-  <!-- 손 인식 디버그 오버레이 -->
   <canvas id="debug" hidden></canvas>
   <div id="debug-text" hidden></div>
-  <!-- 손 커서 -->
   <div id="hand-cursor" hidden></div>
   <!-- 카메라 미리보기 (영상은 기기 밖으로 나가지 않는다) -->
   <video id="cam" playsinline muted hidden></video>
 
-  <!-- 부모 설정: 톱니를 3초 동안 길게 눌러야 열린다 -->
   <button id="gear" aria-label="부모 설정 (3초 길게 누르기)">
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <circle class="ring-bg" cx="24" cy="24" r="21"/>

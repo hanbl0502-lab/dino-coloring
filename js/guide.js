@@ -74,7 +74,6 @@ export class StrokeGuide {
     x.lineJoin = 'round';
     const parts = this.dino.parts;
 
-    // 쓰는 모습 보여 주기
     if (this.demo) {
       const el = t - this.demo.start;
       const per = DEMO_MS + DEMO_GAP;
@@ -107,7 +106,6 @@ export class StrokeGuide {
     if (o.cur >= parts.length) return;
     const g = parts[o.cur].guide;
     if (!g) return;
-    // 움직이는 점선 + 끝 화살표
     x.strokeStyle = COL;
     x.lineWidth = 9;
     x.setLineDash([2, 22]);
@@ -172,7 +170,6 @@ function arrowHead(x, pts) {
   x.fill();
 }
 
-// 번호 동그라미
 function badge(x, [cx, cy], n, color, rad) {
   x.fillStyle = color;
   x.strokeStyle = '#fff';
@@ -188,7 +185,6 @@ function badge(x, [cx, cy], n, color, rad) {
   x.fillText(String(n), cx, cy + rad * 0.06);
 }
 
-// 쓰는 모습의 연필 끝
 function pencil(x, px, py) {
   x.fillStyle = '#2b2540';
   x.beginPath();

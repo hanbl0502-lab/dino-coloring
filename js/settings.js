@@ -21,9 +21,9 @@ export const DEFAULTS = {
   showProgress: true,       // 그림 아래 칠한 정도(막대 + %) 표시
   clapInput: 'both',        // 별을 잡아라: both(별 가까이에서 박수 동작 + 소리) | camera(동작만) | touch
   clapSensitivity: 0.5,     // 별을 잡아라: 소리 박수 민감도 0~1
-  grabCatch: true,
+  grabCatch: true,          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다
   bubbleCamera: true,       // 비눗방울: 카메라로 손을 대서 터뜨리기
-  showStarGame: false,      // 첫 화면에 '별을 잡아라' 보이기 (숨김)          // 별을 잡아라: 편 손을 별에 대고 꽉 쥐어도 잡힌다
+  showStarGame: false,      // 첫 화면에 '별을 잡아라' 보이기 (숨김)
   strokeOrder: true,        // 한글: 획순대로 쓰기 (지금 획만 칠해지고 시작점·화살표 안내)
   liteMode: 'auto',         // 가벼운 모드(터치로 색칠만): auto(저사양 기기면 켬) | on | off
   debug: false,

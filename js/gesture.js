@@ -32,7 +32,6 @@ export const GESTURE_CONFIG = {
   },
 };
 
-// 거리 재기
 // - world(3D, 미터 단위 worldLandmarks)가 있으면 그걸 쓴다: 손이 기울거나 돌아가도 비율이 거의 안 바뀐다.
 // - 없으면 화면 좌표(2D)로 잰다. aspect(영상 가로/세로)를 x 에 곱해 실제 비율로 맞춘다.
 function metricPoints(lm, aspect, world) {

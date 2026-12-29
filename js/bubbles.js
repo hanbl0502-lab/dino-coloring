@@ -90,7 +90,6 @@ export class BubbleGame {
 
   spawn(now) {
     const r = this.base * (0.75 + Math.random() * 0.55);
-    // 다른 방울과 너무 겹치지 않는 x 고르기
     let best = null;
     for (let k = 0; k < 12; k++) {
       const x = r + 10 + Math.random() * Math.max(1, this.W - 2 * r - 20);
@@ -105,7 +104,6 @@ export class BubbleGame {
     });
   }
 
-  // (x, y)에서 반지름 pad 만큼 닿은 방울을 터뜨린다
   popAt(x, y, pad) {
     let hit = false;
     for (const b of this.bubbles) {
@@ -163,7 +161,6 @@ export class BubbleGame {
     x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     for (const b of this.bubbles) drawBubble(x, b.drawX, b.y, b.r, b.hue, (now - b.born) / 1000);
 
-    // 터지는 모양: 퍼지는 고리 + 물방울
     this.pops = this.pops.filter((p) => now - p.t < 450);
     for (const p of this.pops) {
       const k = (now - p.t) / 450;
@@ -185,7 +182,6 @@ export class BubbleGame {
       x.restore();
     }
 
-    // 카메라 손 보여 주기 (마디마다 하얀 점)
     for (const pts of hands) {
       x.save();
       x.fillStyle = 'rgba(255,255,255,0.55)';
@@ -202,10 +198,8 @@ export class BubbleGame {
   }
 }
 
-// 무지갯빛 비눗방울
 function drawBubble(x, cx, cy, r, hue, t) {
   x.save();
-  // 몸통: 가운데는 거의 투명, 가장자리로 갈수록 빛깔
   const g = x.createRadialGradient(cx - r * 0.25, cy - r * 0.3, r * 0.1, cx, cy, r);
   g.addColorStop(0, 'rgba(255,255,255,0.10)');
   g.addColorStop(0.7, `hsla(${hue}, 90%, 85%, 0.18)`);
@@ -215,7 +209,6 @@ function drawBubble(x, cx, cy, r, hue, t) {
   x.beginPath();
   x.arc(cx, cy, r, 0, Math.PI * 2);
   x.fill();
-  // 무지개 테두리
   let rim;
   if (x.createConicGradient) {
     rim = x.createConicGradient(t * 0.8 + hue / 57, cx, cy);
@@ -228,7 +221,6 @@ function drawBubble(x, cx, cy, r, hue, t) {
   x.lineWidth = Math.max(3, r * 0.06);
   x.stroke();
   x.globalAlpha = 1;
-  // 반짝임
   x.fillStyle = 'rgba(255,255,255,0.85)';
   x.beginPath();
   x.ellipse(cx - r * 0.38, cy - r * 0.42, r * 0.2, r * 0.11, -0.7, 0, Math.PI * 2);

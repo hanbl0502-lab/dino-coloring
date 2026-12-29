@@ -70,7 +70,6 @@ export class StarGame {
     return parts.join('  ·  ');
   }
 
-  // ── 화면 들어가기/나가기 ──
   enter() {
     this.active = true;
     this.o.root.hidden = false;
@@ -95,7 +94,6 @@ export class StarGame {
     clearTimeout(this.resetTimer);
   }
 
-  // 설정에 맞게 마이크/카메라 켜고 끄기
   syncInputs() {
     const mode = this.o.getSettings().clapInput;
     const wantMic = this.active && mode === 'both';
@@ -120,7 +118,6 @@ export class StarGame {
     this.R = Math.max(56, Math.min(this.W, this.H) * 0.11);
   }
 
-  // ── 위쪽 별 10칸 ──
   buildCounter() {
     const el = this.o.counter;
     el.innerHTML = '';
@@ -143,7 +140,6 @@ export class StarGame {
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
-  // ── 별 만들기 ──
   spawn(now) {
     const R = this.R, W = this.W, H = this.H;
     const top = 120 + R, bottom = H - R - 20, left = R + 30, right = W - R - 30;
@@ -166,7 +162,6 @@ export class StarGame {
 
   idleStars() { return this.stars.filter((s) => s.state === 'idle'); }
 
-  // ── 잡기 ──
   onTap(x, y) {
     const hit = this.idleStars().find((s) => Math.hypot(s.x - x, s.y - y) < this.R * 1.35);
     if (hit) this.catchStar(hit);
@@ -264,7 +259,6 @@ export class StarGame {
     }, 4200);
   }
 
-  // ── 카메라 손 표시 ──
   showHands(pts) {
     this.handPts = pts;
     this.o.hands.forEach((el, i) => {
@@ -275,7 +269,6 @@ export class StarGame {
     });
   }
 
-  // ── 그리기 ──
   frame(now) {
     if (!this.active) return;
     this.raf = requestAnimationFrame(this.frame);
@@ -339,7 +332,6 @@ export class StarGame {
     }
     this.stars = this.stars.filter((s) => !s.done);
 
-    // 박수 표시 👏
     this.claps = this.claps.filter((c) => now - c.t < 650);
     for (const c of this.claps) {
       const k = (now - c.t) / 650;
@@ -354,12 +346,10 @@ export class StarGame {
   }
 }
 
-// 웃는 별 (둥근 다섯 꼭지)
 function drawStar(x, cx, cy, r, color, rot, t, face, happy = false) {
   x.save();
   x.translate(cx, cy);
   x.rotate(rot);
-  // 반짝이는 빛
   const g = x.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.6);
   g.addColorStop(0, 'rgba(255,255,220,0.55)');
   g.addColorStop(1, 'rgba(255,255,220,0)');
@@ -367,7 +357,6 @@ function drawStar(x, cx, cy, r, color, rot, t, face, happy = false) {
   x.beginPath();
   x.arc(0, 0, r * 1.6, 0, Math.PI * 2);
   x.fill();
-  // 별
   x.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -384,7 +373,6 @@ function drawStar(x, cx, cy, r, color, rot, t, face, happy = false) {
   x.lineWidth = r * 0.06;
   x.strokeStyle = 'rgba(43,37,64,0.85)';
   x.stroke();
-  // 얼굴
   const blink = face && (t % 4) > 3.85;
   x.fillStyle = '#2b2540';
   x.strokeStyle = '#2b2540';

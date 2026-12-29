@@ -7,7 +7,6 @@
 const r = (n) => Math.round(n * 10) / 10;
 const W = 92; // 획 굵기
 
-// 끝이 둥근 곧은 획
 function bar(x1, y1, x2, y2, w = W) {
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
   const nx = (-dy / L) * (w / 2), ny = (dx / L) * (w / 2);
